@@ -97,7 +97,7 @@ If you can't find a direct listing URL for an item, set buyUrl to an eBay search
       },
       body: JSON.stringify({
         model: MODEL,
-        max_tokens: 4000,
+        max_tokens: 8000,
         tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 5 }],
         messages: [{ role: "user", content: prompt }],
       }),
@@ -111,7 +111,16 @@ If you can't find a direct listing URL for an item, set buyUrl to an eBay search
     const clean = text.replace(/```json|```/g, "").trim();
     const start = clean.indexOf("{");
     const end = clean.lastIndexOf("}");
-    const parsed = JSON.parse(clean.slice(start, end + 1));
+
+    let parsed;
+    try {
+      parsed = JSON.parse(clean.slice(start, end + 1));
+    } catch (parseErr) {
+      if (data.stop_reason === "max_tokens") {
+        return res.status(502).json({ error: "That topic returned too much to process at once — try a more specific set or year." });
+      }
+      throw parseErr;
+    }
 
     return res.status(200).json(parsed);
   } catch (err) {
