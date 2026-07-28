@@ -387,7 +387,7 @@ const $ = (id) => document.getElementById(id);
 const tickerText = " TRACK IT ★ PRICE IT ★ TRADE IT ★ BUY THE REST ★ EVERY LINK GOES TO A LIVE LISTING ★";
 $("ticker").textContent = tickerText.repeat(6);
 
-function slugify(s){ return s.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").slice(0,80); }
+function slugify(s){ return s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").slice(0,80); }
 function priceMid(str){
   if(!str) return 0;
   const nums = (str.match(/[\d,]+(\.\d+)?/g)||[]).map(n=>parseFloat(n.replace(/,/g,"")));
