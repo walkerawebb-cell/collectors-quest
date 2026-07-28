@@ -4,3 +4,6 @@ node_modules/
 .env.local
 Collectors Quest.zip
 .claude/settings.local.json
+
+.vercel
+.env*
