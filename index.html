@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Collector's Quest — Track it. Complete it. Buy the rest.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1B1035;          /* deep arcade indigo */
+    --bg2: #2A1B52;
+    --paper: #FFF9F0;       /* card face */
+    --ink: #1B1035;
+    --pink: #FF3D8A;
+    --cyan: #22D3EE;
+    --lemon: #FFD52E;
+    --orange: #FF7A1A;
+    --lime: #7CE93B;
+    --violet: #9D6BFF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(1000px 500px at 85% -10%, rgba(157,107,255,0.35), transparent 60%),
+      radial-gradient(900px 500px at -10% 30%, rgba(34,211,238,0.22), transparent 55%),
+      radial-gradient(800px 600px at 60% 110%, rgba(255,61,138,0.25), transparent 60%),
+      var(--bg);
+    font-family: 'Nunito', system-ui, sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  .display { font-family: 'Lilita One', 'Trebuchet MS', sans-serif; font-weight: 400; }
+
+  /* ticker tape */
+  .ticker {
+    background: var(--lemon);
+    border-bottom: 3px solid var(--ink);
+    overflow: hidden; white-space: nowrap;
+    font-family: 'Lilita One', sans-serif;
+    font-size: 14px; letter-spacing: 2px; color: var(--ink);
+    padding: 7px 0;
+  }
+  .ticker-inner { display: inline-block; animation: tick 22s linear infinite; }
+  @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .ticker-inner { animation: none; } }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 44px 20px 80px; }
+
+  header { text-align: center; margin-bottom: 30px; }
+  h1.logo {
+    font-size: clamp(40px, 7vw, 68px);
+    line-height: 1;
+    color: #fff;
+    text-shadow: 4px 4px 0 var(--pink), 8px 8px 0 rgba(0,0,0,0.35);
+    letter-spacing: 2px;
+  }
+  h1.logo span { color: var(--lemon); }
+  .tagline { color: #EDE6FF; margin-top: 14px; font-size: 18px; font-weight: 700; }
+  .tagline b { color: var(--cyan); }
+
+  .input-row { display: flex; gap: 10px; max-width: 680px; margin: 26px auto 10px; flex-wrap: wrap; }
+  .input-row input {
+    flex: 1 1 300px; padding: 15px 18px; font-size: 16px;
+    border: 3px solid var(--ink); border-radius: 14px;
+    background: var(--paper); font-family: inherit; font-weight: 700; outline: none;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.4);
+  }
+  .input-row input:focus { border-color: var(--pink); }
+  .btn {
+    padding: 15px 28px; font-size: 17px; letter-spacing: 1px;
+    font-family: 'Lilita One', sans-serif;
+    background: linear-gradient(180deg, var(--pink), #E02870);
+    color: #fff; border: 3px solid var(--ink); border-radius: 14px;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.4);
+    cursor: pointer; transition: transform 80ms ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:disabled { background: #6b6480; cursor: wait; transform: none; }
+
+  /* ---- starter categories ---- */
+  .starters { max-width: 900px; margin: 26px auto 0; text-align: center; }
+  .starters-label {
+    color: #C9BDF0; font-size: 13px; letter-spacing: 3px; text-transform: uppercase;
+    font-weight: 800; margin-bottom: 14px;
+  }
+  .tile-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px;
+  }
+  .tile {
+    border: 3px solid var(--ink); border-radius: 16px;
+    padding: 16px 14px 14px; cursor: pointer; text-align: left;
+    color: var(--ink); font-family: inherit;
+    transition: transform 90ms ease, box-shadow 90ms ease;
+    position: relative;
+  }
+  .tile:hover, .tile:focus-visible { transform: translateY(-3px) rotate(-1deg); }
+  .tile .emoji { font-size: 26px; }
+  .tile h3 { font-family: 'Lilita One', sans-serif; font-size: 16px; margin: 6px 0 2px; letter-spacing: 0.5px; }
+  .tile p { font-size: 12.5px; font-weight: 700; opacity: 0.75; }
+  .tile .go {
+    position: absolute; top: 12px; right: 12px;
+    font-family: 'Lilita One', sans-serif; font-size: 13px;
+    background: #fff; border: 2px solid var(--ink); border-radius: 999px;
+    padding: 2px 9px;
+  }
+  .t-pink   { background: var(--pink);  box-shadow: 0 6px 0 #B01F5C; color:#fff; }
+  .t-pink p { opacity: 0.9; }
+  .t-cyan   { background: var(--cyan);  box-shadow: 0 6px 0 #0E97B0; }
+  .t-lemon  { background: var(--lemon); box-shadow: 0 6px 0 #C6A200; }
+  .t-orange { background: var(--orange);box-shadow: 0 6px 0 #C25404; }
+  .t-lime   { background: var(--lime);  box-shadow: 0 6px 0 #4FA81C; }
+  .t-violet { background: var(--violet);box-shadow: 0 6px 0 #6A3ED6; color:#fff; }
+  .t-violet p { opacity: 0.9; }
+
+  .saved { text-align: center; margin: 22px 0 0; color: #C9BDF0; font-size: 13px; font-weight: 700; }
+  .saved button {
+    margin: 4px; padding: 6px 14px; font-size: 13px; font-weight: 800;
+    background: transparent; color: #fff;
+    border: 2px solid var(--violet); border-radius: 999px; cursor: pointer; font-family: inherit;
+  }
+  .saved button:hover { background: var(--violet); }
+
+  .loading { text-align: center; color: #fff; margin-top: 44px; }
+  .spinner {
+    width: 52px; height: 52px; margin: 0 auto 16px;
+    border: 6px solid var(--lemon); border-top-color: var(--pink);
+    border-radius: 50%; animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+  .loading p { font-size: 17px; font-weight: 700; }
+  .error { text-align: center; color: #FFB3C8; margin-top: 20px; font-size: 15px; font-weight: 700; }
+
+  /* ---- stats / bank ---- */
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 34px 0 22px; }
+  .stat {
+    flex: 1 1 150px; background: var(--paper);
+    border: 3px solid var(--ink); border-radius: 16px;
+    padding: 12px 14px; text-align: center;
+  }
+  .stat b { display: block; font-family: 'Lilita One', sans-serif; font-size: 22px; }
+  .stat span { font-size: 11.5px; letter-spacing: 1px; text-transform: uppercase; opacity: 0.7; font-weight: 800; }
+  .s-owned   { box-shadow: 0 5px 0 var(--lime); }
+  .s-full    { box-shadow: 0 5px 0 var(--cyan); }
+  .s-missing { box-shadow: 0 5px 0 var(--pink); }
+  .s-trade   { box-shadow: 0 5px 0 var(--violet); }
+
+  .track-head { display: flex; justify-content: space-between; color: #fff; margin-bottom: 8px; font-size: 14px; font-weight: 800; flex-wrap: wrap; gap: 6px; }
+  .track {
+    position: relative; height: 30px;
+    background: var(--bg2); border: 3px solid var(--ink); border-radius: 999px;
+    margin-bottom: 30px; box-shadow: inset 0 3px 6px rgba(0,0,0,0.4);
+  }
+  .track-fill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--cyan), var(--lime), var(--lemon), var(--orange), var(--pink));
+    transition: width 400ms ease;
+  }
+  .token {
+    position: absolute; top: -12px; left: -16px;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--paper); border: 3px solid var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; transition: left 400ms ease;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.4);
+  }
+  .full-set {
+    text-align: center; color: var(--lemon);
+    font-family: 'Lilita One', sans-serif;
+    letter-spacing: 3px; margin: -16px 0 22px; display: none;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.4);
+  }
+
+  .refresh-row {
+    display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+    margin: -6px 0 14px;
+  }
+  #lastUpdated { color: #C9BDF0; font-size: 12px; font-weight: 700; }
+  .refresh-btn {
+    font-family: 'Lilita One', sans-serif; letter-spacing: 0.5px; font-size: 12.5px;
+    padding: 7px 14px; border: 2px solid var(--ink); border-radius: 999px; cursor: pointer;
+    background: var(--cyan); color: var(--ink); box-shadow: 0 3px 0 rgba(0,0,0,0.35);
+    transition: transform 80ms ease;
+  }
+  .refresh-btn:hover { transform: translateY(-1px); }
+  .refresh-btn:disabled { background: #6b6480; color: #EDE6FF; cursor: wait; transform: none; }
+
+  .tabs { display: flex; gap: 8px; }
+  .tab {
+    padding: 11px 24px; font-family: 'Lilita One', sans-serif;
+    letter-spacing: 1px; font-size: 15px; cursor: pointer;
+    border: 3px solid var(--ink); border-radius: 14px 14px 0 0; border-bottom: none;
+    background: var(--bg2); color: #C9BDF0;
+  }
+  .tab.active { background: var(--paper); color: var(--ink); }
+  .tab .badge {
+    margin-left: 8px; background: var(--pink); color: #fff;
+    border-radius: 50%; padding: 2px 8px; font-size: 12px;
+  }
+  .tab-body { border-top: 3px solid var(--ink); padding-top: 20px; }
+  .trade-note { color: #EDE6FF; font-size: 14.5px; font-weight: 700; margin-bottom: 14px; }
+  .trade-note b { color: var(--lemon); }
+  .trade-empty { color: #C9BDF0; text-align: center; padding: 30px 0; font-size: 15px; font-weight: 700; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--paper); border: 3px solid var(--ink); border-radius: 18px;
+    display: flex; flex-direction: column; overflow: hidden;
+    transition: transform 90ms ease;
+  }
+  .card:hover { transform: translateY(-3px); }
+  .card-band { border-bottom: 3px solid var(--ink); padding: 11px 13px; min-height: 60px; position: relative; }
+  .card-band h3 {
+    font-family: 'Lilita One', sans-serif; font-size: 14.5px; letter-spacing: 0.5px;
+    color: #fff; text-transform: uppercase; line-height: 1.3;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+  }
+  .dupe-tag {
+    position: absolute; top: 8px; right: 8px;
+    background: var(--lemon); color: var(--ink);
+    font-family: 'Lilita One', sans-serif; font-size: 11px;
+    border: 2px solid var(--ink); border-radius: 999px; padding: 2px 8px;
+  }
+  .card-body { padding: 13px 13px 15px; flex: 1; display: flex; flex-direction: column; gap: 9px; }
+  .card-detail { font-size: 13px; font-weight: 700; opacity: 0.8; }
+  .card-meta { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
+  .rarity { border-radius: 999px; padding: 1px 10px; border: 2px solid var(--ink); font-size: 11.5px; }
+  .r-common { background: #E8E2D6; } .r-uncommon { background: var(--cyan); }
+  .r-rare { background: var(--orange); color: #fff; } .r-grail { background: var(--pink); color: #fff; }
+
+  .stepper { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+  .step-btn {
+    width: 36px; height: 36px; font-size: 19px; font-weight: 800;
+    border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); cursor: pointer;
+  }
+  .step-btn:hover { background: var(--lemon); }
+  .step-btn:disabled { opacity: 0.35; cursor: default; background: var(--paper); }
+  .own-state {
+    flex: 1; text-align: center; padding: 8px 0;
+    font-family: 'Lilita One', sans-serif; font-size: 12.5px; letter-spacing: 1px;
+    border: 2px solid var(--ink); border-radius: 10px;
+  }
+  .own-state.owned { background: var(--lime); }
+  .buy-link {
+    display: block; padding: 10px 8px; text-align: center; text-decoration: none;
+    font-family: 'Lilita One', sans-serif; font-size: 13px; letter-spacing: 1px;
+    border: 2px solid var(--ink); border-radius: 10px;
+    background: linear-gradient(180deg, var(--lemon), #F2BF00); color: var(--ink);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.3);
+  }
+  .buy-link:hover { filter: brightness(1.05); }
+  .buy-link small { font-family: 'Nunito', sans-serif; font-weight: 700; opacity: 0.7; }
+  .trade-info { font-size: 13px; font-weight: 700; margin-top: auto; }
+  .trade-btn {
+    width: 100%; margin-top: 8px; padding: 9px;
+    border: 2px solid var(--ink); border-radius: 10px; background: var(--violet); color: #fff;
+    font-family: 'Lilita One', sans-serif; letter-spacing: 1px; cursor: pointer;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-inner" id="ticker"></div>
+</div>
+
+<div class="wrap">
+  <header>
+    <h1 class="logo display">COLLECTOR'S <span>QUEST</span></h1>
+    <p class="tagline">Part game, part marketplace. <b>Track</b> what you own, <b>price</b> your collection, and <b>buy</b> every piece you're missing — with live links.</p>
+  </header>
+
+  <div class="input-row">
+    <input id="topicInput" placeholder='Search any collection… "1999 Pokémon Base Set holos"' />
+    <button id="buildBtn" class="btn">BUILD MY BOARD</button>
+  </div>
+
+  <div class="starters" id="starters">
+    <p class="starters-label">— Or start with a popular collection —</p>
+    <div class="tile-grid">
+      <button class="tile t-lemon" data-topic="Pokémon TCG 1999 Base Set holographic cards">
+        <span class="go">GO →</span><span class="emoji">⚡</span>
+        <h3>Pokémon Cards</h3><p>The '99 Base Set holos — where card collecting begins</p>
+      </button>
+      <button class="tile t-cyan" data-topic="2026 Topps Series 1 baseball cards top rookies and inserts">
+        <span class="go">GO →</span><span class="emoji">⚾</span>
+        <h3>2026 Baseball Cards</h3><p>This year's Topps rookies &amp; chase inserts</p>
+      </button>
+      <button class="tile t-pink" data-topic="2025-26 Panini Prizm basketball cards top rookies">
+        <span class="go">GO →</span><span class="emoji">🏀</span>
+        <h3>Basketball Cards</h3><p>Current-season Prizm rookies everyone's hunting</p>
+      </button>
+      <button class="tile t-orange" data-topic="vintage 1980s G.I. Joe and Transformers action figures most valuable">
+        <span class="go">GO →</span><span class="emoji">🤖</span>
+        <h3>Action Figures</h3><p>'80s icons — the toys that rule the resale market</p>
+      </button>
+      <button class="tile t-lime" data-topic="most valuable Funko Pop figures to collect">
+        <span class="go">GO →</span><span class="emoji">🎁</span>
+        <h3>Funko Pops</h3><p>Grails and vaulted pops worth real money</p>
+      </button>
+      <button class="tile t-violet" data-topic="key issue comic books every collector should own">
+        <span class="go">GO →</span><span class="emoji">💥</span>
+        <h3>Comic Books</h3><p>Key issues — first appearances that anchor a collection</p>
+      </button>
+      <button class="tile t-cyan" data-topic="most collectible vinyl records original pressings">
+        <span class="go">GO →</span><span class="emoji">🎵</span>
+        <h3>Vinyl Records</h3><p>Original pressings crate-diggers dream about</p>
+      </button>
+      <button class="tile t-orange" data-topic="rare United States coins every collector wants">
+        <span class="go">GO →</span><span class="emoji">🪙</span>
+        <h3>Rare Coins</h3><p>The U.S. classics that hold and grow value</p>
+      </button>
+    </div>
+  </div>
+
+  <div id="savedRow" class="saved hidden"></div>
+  <div id="loadingBox" class="loading hidden">
+    <div class="spinner"></div>
+    <p id="loadMsg">Scouting every square of the internet…</p>
+  </div>
+  <p id="errorBox" class="error hidden"></p>
+
+  <div id="results" class="hidden">
+    <div class="stats">
+      <div class="stat s-owned"><b id="statOwned" style="color:#3f9a12">$0</b><span>My collection value</span></div>
+      <div class="stat s-full"><b id="statFull">$0</b><span>Full set value</span></div>
+      <div class="stat s-missing"><b id="statMissing" style="color:#E02870">$0</b><span>Cost to finish</span></div>
+      <div class="stat s-trade"><b id="statTrade" style="color:#6A3ED6">$0</b><span>Trade bait value</span></div>
+    </div>
+
+    <div class="track-head">
+      <span id="setName" class="display" style="letter-spacing:1px"></span>
+      <span id="trackCount"></span>
+    </div>
+    <div class="refresh-row">
+      <span id="lastUpdated"></span>
+      <button id="refreshBtn" class="refresh-btn" title="Re-check current market prices">↻ REFRESH PRICES</button>
+    </div>
+    <div class="track">
+      <div id="trackFill" class="track-fill"></div>
+      <div id="token" class="token" title="Your token">🎩</div>
+    </div>
+    <p id="fullSetMsg" class="full-set display">★ FULL SET — YOU OWN THE BOARD ★</p>
+
+    <div class="tabs">
+      <button id="tabBoard" class="tab active">THE BOARD</button>
+      <button id="tabTrade" class="tab">TRADE BAIT <span id="tradeBadge" class="badge hidden">0</span></button>
+    </div>
+    <div class="tab-body">
+      <div id="boardGrid" class="grid"></div>
+      <div id="tradeView" class="hidden">
+        <p id="tradeNote" class="trade-note"></p>
+        <div id="tradeGrid" class="grid"></div>
+        <p id="tradeEmpty" class="trade-empty">No duplicates yet. On The Board, use the <b>+</b> button to record extra copies you own — they'll land here as trade bait.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   CONFIG — the one thing you MUST change before going live.
+   Deploy the included api-proxy.js to Vercel (free), then
+   paste its URL here, e.g. "https://your-app.vercel.app/api/scout"
+   ========================================================= */
+const API_ENDPOINT = "PASTE_YOUR_PROXY_URL_HERE";
+
+/* Optional: your eBay Partner Network campaign ID.
+   If set, every eBay buy link earns you affiliate commission. */
+const EBAY_CAMPAIGN_ID = "";
+
+const BANDS = ["#9D6BFF","#22D3EE","#FF3D8A","#FF7A1A","#7CE93B","#F2BF00","#E02870","#0E97B0"];
+const LOAD_MSGS = [
+  "Rolling the dice on the open market…",
+  "Scouting every square of the internet…",
+  "Appraising rarities…",
+  "Checking which pieces are still in the box…"
+];
+
+let items = [], qty = {}, activeTopic = null, tab = "board", updatedAt = null;
+const $ = (id) => document.getElementById(id);
+
+/* ticker content */
+const tickerText = " TRACK IT ★ PRICE IT ★ TRADE IT ★ BUY THE REST ★ EVERY LINK GOES TO A LIVE LISTING ★";
+$("ticker").textContent = tickerText.repeat(6);
+
+function slugify(s){ return s.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").slice(0,80); }
+function priceMid(str){
+  if(!str) return 0;
+  const nums = (str.match(/[\d,]+(\.\d+)?/g)||[]).map(n=>parseFloat(n.replace(/,/g,"")));
+  if(!nums.length) return 0;
+  return nums.length===1 ? nums[0] : (nums[0]+nums[1])/2;
+}
+function money(n){ return n.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}); }
+function esc(s){ const d=document.createElement("div"); d.textContent=s||""; return d.innerHTML; }
+function timeAgo(ts){
+  if(!ts) return "";
+  const s = Math.max(0, Math.round((Date.now()-ts)/1000));
+  if(s < 60) return "just now";
+  const m = Math.round(s/60);
+  if(m < 60) return m+"m ago";
+  const h = Math.round(m/60);
+  if(h < 24) return h+"h ago";
+  const d = Math.round(h/24);
+  return d+"d ago";
+}
+
+function affiliate(url){
+  if(EBAY_CAMPAIGN_ID && url && url.includes("ebay.com")){
+    const sep = url.includes("?") ? "&" : "?";
+    return url + sep + "mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=" + EBAY_CAMPAIGN_ID + "&toolid=10001&mkevt=1";
+  }
+  return url;
+}
+
+/* ---------- persistence ---------- */
+function saveSet(){
+  if(!activeTopic) return;
+  localStorage.setItem("cq:set:"+slugify(activeTopic), JSON.stringify({topic:activeTopic, items, qty, updatedAt}));
+  renderSaved();
+}
+function listSaved(){
+  const out=[];
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k && k.startsWith("cq:set:")) out.push(k.replace("cq:set:",""));
+  }
+  return out;
+}
+function openSet(slug){
+  const raw = localStorage.getItem("cq:set:"+slug);
+  if(!raw) return;
+  try{
+    const d = JSON.parse(raw);
+    activeTopic = d.topic; items = d.items; qty = d.qty||{};
+    updatedAt = d.updatedAt||null;
+    tab = "board";
+    render();
+  }catch(e){ showError("Couldn't open that collection. Try rebuilding it."); }
+}
+function renderSaved(){
+  const sets = listSaved();
+  const row = $("savedRow");
+  if(!sets.length){ row.classList.add("hidden"); return; }
+  row.classList.remove("hidden");
+  row.innerHTML = '<span style="opacity:0.8;margin-right:8px">Your boards:</span>' +
+    sets.map(s=>'<button data-slug="'+esc(s)+'">'+esc(s.replace(/-/g," "))+'</button>').join("");
+  row.querySelectorAll("button").forEach(b=>b.onclick=()=>openSet(b.dataset.slug));
+}
+
+/* ---------- build board ---------- */
+async function buildBoard(){
+  const topic = $("topicInput").value.trim();
+  if(!topic) return;
+  if(API_ENDPOINT === "PASTE_YOUR_PROXY_URL_HERE"){
+    showError("Setup needed: deploy api/scout.js to Vercel and paste its URL into API_ENDPOINT at the top of the script.");
+    return;
+  }
+  $("buildBtn").disabled = true; $("buildBtn").textContent = "SCOUTING…";
+  $("errorBox").classList.add("hidden");
+  $("results").classList.add("hidden");
+  $("loadingBox").classList.remove("hidden");
+  let i=0;
+  const ticker = setInterval(()=>{ i=(i+1)%LOAD_MSGS.length; $("loadMsg").textContent=LOAD_MSGS[i]; },3500);
+
+  try{
+    const res = await fetch(API_ENDPOINT, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({topic})
+    });
+    const parsed = await res.json();
+    if(parsed.error) throw new Error(parsed.error);
+    if(!parsed.items || !parsed.items.length) throw new Error("empty");
+
+    items = parsed.items.map((it,idx)=>({
+      ...it,
+      id: it.id || "item-"+idx,
+      buyUrl: it.buyUrl || "https://www.ebay.com/sch/i.html?_nkw="+encodeURIComponent(topic+" "+it.name),
+      buySite: it.buySite || "eBay"
+    }));
+    activeTopic = parsed.setName || topic;
+    qty = {}; tab = "board"; updatedAt = Date.now();
+    saveSet();
+    render();
+  }catch(e){
+    console.error(e);
+    showError(e.message && e.message !== "empty"
+      ? e.message
+      : "The scout came back empty-handed. Try a more specific topic, like a set name and year.");
+  }finally{
+    clearInterval(ticker);
+    $("loadingBox").classList.add("hidden");
+    $("buildBtn").disabled=false; $("buildBtn").textContent="BUILD MY BOARD";
+  }
+}
+
+async function refreshPrices(){
+  if(!items.length || !activeTopic) return;
+  if(API_ENDPOINT === "PASTE_YOUR_PROXY_URL_HERE"){
+    showError("Setup needed: deploy api/scout.js to Vercel and paste its URL into API_ENDPOINT at the top of the script.");
+    return;
+  }
+  const btn = $("refreshBtn");
+  btn.disabled = true; btn.textContent = "REFRESHING…";
+  $("errorBox").classList.add("hidden");
+
+  try{
+    const res = await fetch(API_ENDPOINT, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ topic: activeTopic, mode: "refresh", itemNames: items.map(it=>it.name) })
+    });
+    const parsed = await res.json();
+    if(parsed.error) throw new Error(parsed.error);
+    if(!parsed.items || !parsed.items.length) throw new Error("empty");
+
+    const byName = new Map(parsed.items.map(it=>[(it.name||"").trim().toLowerCase(), it]));
+    items = items.map(it=>{
+      const fresh = byName.get(it.name.trim().toLowerCase());
+      if(!fresh) return it;
+      return { ...it,
+        detail: fresh.detail || it.detail,
+        rarity: fresh.rarity || it.rarity,
+        estPrice: fresh.estPrice || it.estPrice,
+        buyUrl: fresh.buyUrl || it.buyUrl,
+        buySite: fresh.buySite || it.buySite
+      };
+    });
+    updatedAt = Date.now();
+    saveSet();
+    render();
+  }catch(e){
+    console.error(e);
+    showError(e.message && e.message !== "empty"
+      ? e.message
+      : "Couldn't refresh prices just now. Try again in a moment.");
+  }finally{
+    btn.disabled = false; btn.textContent = "↻ REFRESH PRICES";
+  }
+}
+
+function showError(msg){ const e=$("errorBox"); e.textContent=msg; e.classList.remove("hidden"); }
+
+/* ---------- rendering ---------- */
+function setCount(id,count){
+  qty[id] = Math.max(0,count);
+  saveSet();
+  render();
+}
+
+function rarityClass(r){
+  const s=(r||"").toLowerCase();
+  if(s.includes("grail")) return "r-grail";
+  if(s.includes("rare")) return "r-rare";
+  if(s.includes("uncommon")) return "r-uncommon";
+  return "r-common";
+}
+
+function cardHTML(it, i, tradeMode){
+  const band = BANDS[i % BANDS.length];
+  const count = qty[it.id]||0;
+  const has = count>0;
+  const dupes = Math.max(0,count-1);
+  let inner = '<div class="card-band" style="background:'+band+'">'
+    + '<h3'+(dupes>0?' style="padding-right:44px"':'')+'>'+esc(it.name)+'</h3>'
+    + (dupes>0 ? '<div class="dupe-tag" title="Spares for trade">+'+dupes+'</div>' : '')
+    + '</div><div class="card-body">'
+    + '<div class="card-detail">'+esc(it.detail)+'</div>'
+    + '<div class="card-meta"><span class="rarity '+rarityClass(it.rarity)+'">'+esc(it.rarity)+'</span><b>'+esc(it.estPrice)+'</b></div>';
+
+  if(tradeMode){
+    inner += '<div class="trade-info">Spares to trade: <b>'+dupes+'</b> · worth ~<b>'+money(priceMid(it.estPrice)*dupes)+'</b>'
+      + '<button class="trade-btn" data-act="dec" data-id="'+esc(it.id)+'">TRADED ONE AWAY</button></div>';
+  } else {
+    inner += '<div class="stepper">'
+      + '<button class="step-btn" data-act="dec" data-id="'+esc(it.id)+'"'+(count===0?" disabled":"")+' aria-label="Remove one">−</button>'
+      + '<div class="own-state'+(has?" owned":"")+'">'+(has?("✓ OWN "+count):"NOT OWNED")+'</div>'
+      + '<button class="step-btn" data-act="inc" data-id="'+esc(it.id)+'" aria-label="Add one">+</button>'
+      + '</div>';
+    if(!has){
+      inner += '<a class="buy-link" target="_blank" rel="noopener noreferrer" href="'+esc(affiliate(it.buyUrl))+'">BUY IT NOW → <small>via '+esc(it.buySite)+'</small></a>';
+    }
+  }
+  inner += '</div>';
+  return '<div class="card">'+inner+'</div>';
+}
+
+function render(){
+  if(!items.length) return;
+  $("results").classList.remove("hidden");
+  $("starters").classList.add("hidden");
+
+  const total = items.length;
+  const haveCount = items.filter(it=>(qty[it.id]||0)>0).length;
+  const pct = total ? Math.round(haveCount/total*100) : 0;
+
+  const ownedValue = items.reduce((s,it)=>s+priceMid(it.estPrice)*(qty[it.id]||0),0);
+  const fullValue = items.reduce((s,it)=>s+priceMid(it.estPrice),0);
+  const missingValue = items.reduce((s,it)=>s+((qty[it.id]||0)>0?0:priceMid(it.estPrice)),0);
+  const tradeBait = items.filter(it=>(qty[it.id]||0)>=2);
+  const tradeValue = tradeBait.reduce((s,it)=>s+priceMid(it.estPrice)*((qty[it.id]||0)-1),0);
+
+  $("statOwned").textContent = money(ownedValue);
+  $("statFull").textContent = money(fullValue);
+  $("statMissing").textContent = money(missingValue);
+  $("statTrade").textContent = money(tradeValue);
+
+  $("setName").textContent = (activeTopic||"").toUpperCase();
+  $("trackCount").textContent = haveCount+" of "+total+" collected · "+pct+"%";
+  $("lastUpdated").textContent = updatedAt ? "Prices updated "+timeAgo(updatedAt) : "";
+  $("trackFill").style.width = pct+"%";
+  $("token").style.left = "calc("+pct+"% - 16px)";
+  $("fullSetMsg").style.display = pct===100 ? "block" : "none";
+
+  const badge = $("tradeBadge");
+  if(tradeBait.length){ badge.textContent=tradeBait.length; badge.classList.remove("hidden"); }
+  else badge.classList.add("hidden");
+
+  $("tabBoard").classList.toggle("active", tab==="board");
+  $("tabTrade").classList.toggle("active", tab==="trade");
+  $("boardGrid").classList.toggle("hidden", tab!=="board");
+  $("tradeView").classList.toggle("hidden", tab!=="trade");
+
+  if(tab==="board"){
+    $("boardGrid").innerHTML = items.map((it,i)=>cardHTML(it,i,false)).join("");
+  } else {
+    $("tradeNote").innerHTML = tradeBait.length
+      ? 'Anything you own more than one of shows up here — your spares are worth about <b>'+money(tradeValue)+'</b> in trade.'
+      : "";
+    $("tradeEmpty").classList.toggle("hidden", tradeBait.length>0);
+    $("tradeGrid").innerHTML = tradeBait.map(it=>cardHTML(it, items.indexOf(it), true)).join("");
+  }
+
+  document.querySelectorAll("[data-act]").forEach(b=>{
+    b.onclick = ()=>{
+      const id=b.dataset.id, c=qty[id]||0;
+      setCount(id, b.dataset.act==="inc" ? c+1 : c-1);
+    };
+  });
+}
+
+/* ---------- wire up ---------- */
+$("buildBtn").onclick = buildBoard;
+$("topicInput").addEventListener("keydown", e=>{ if(e.key==="Enter") buildBoard(); });
+$("tabBoard").onclick = ()=>{ tab="board"; render(); };
+$("tabTrade").onclick = ()=>{ tab="trade"; render(); };
+$("refreshBtn").onclick = refreshPrices;
+document.querySelectorAll(".tile").forEach(t=>{
+  t.onclick = ()=>{ $("topicInput").value = t.dataset.topic; buildBoard(); };
+});
+renderSaved();
+</script>
+</body>
+</html>

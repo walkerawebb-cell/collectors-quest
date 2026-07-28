@@ -1,0 +1,9 @@
+{
+  "name": "collectors-quest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Track it. Complete it. Buy the rest. A collectible checklist and marketplace board.",
+  "engines": {
+    "node": ">=18"
+  }
+}
