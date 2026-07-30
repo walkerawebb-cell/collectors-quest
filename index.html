@@ -281,6 +281,60 @@
   }
   .trade-btn:hover { background: #6D28D9; }
 
+  /* ---- account / auth ---- */
+  .account-bar {
+    display: flex; justify-content: flex-end; align-items: center; gap: 10px;
+    max-width: 1040px; margin: -36px auto 10px; padding: 0 2px;
+  }
+  .account-status { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+  .account-btn {
+    font-family: inherit; font-size: 12.5px; font-weight: 700;
+    padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: 999px;
+    background: var(--surface); color: var(--ink); cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+  .account-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+  .auth-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(15,23,42,0.45); backdrop-filter: blur(3px);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .auth-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(15,23,42,0.25);
+    width: 100%; max-width: 400px; padding: 30px 28px 24px;
+    animation: fadeUp 300ms ease both;
+  }
+  .auth-card h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 8px; }
+  .auth-card h2 span { color: var(--accent); }
+  .auth-card > p { font-size: 13.5px; color: var(--muted); font-weight: 500; line-height: 1.5; margin-bottom: 18px; }
+  .auth-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+  .auth-tab {
+    flex: 1; padding: 8px 0; font-family: inherit; font-size: 13.5px; font-weight: 700;
+    background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+  }
+  .auth-tab.active { background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent); }
+  .auth-card input {
+    width: 100%; padding: 11px 14px; font-size: 14px; margin-bottom: 10px;
+    border: 1px solid var(--border-strong); border-radius: 8px;
+    background: var(--surface); font-family: inherit; font-weight: 500; outline: none; color: var(--ink);
+  }
+  .auth-card input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .auth-error {
+    font-size: 13px; font-weight: 600; color: var(--danger);
+    background: var(--danger-soft); border: 1px solid #FCA5A5; border-radius: 8px;
+    padding: 8px 12px; margin-bottom: 10px;
+  }
+  .auth-submit { width: 100%; margin-bottom: 8px; }
+  .guest-btn {
+    width: 100%; padding: 11px; font-family: inherit; font-size: 14px; font-weight: 600;
+    background: transparent; color: var(--muted); border: 1px dashed var(--border-strong); border-radius: 10px; cursor: pointer;
+    transition: color 120ms ease, border-color 120ms ease;
+  }
+  .guest-btn:hover { color: var(--ink); border-color: var(--muted); }
+  .auth-note { font-size: 11.5px; color: var(--muted); text-align: center; margin-top: 12px; font-weight: 500; }
+
   /* ---- top nav ---- */
   .topnav { display: flex; justify-content: center; gap: 6px; margin: 0 0 34px; }
   .nav-tab {
@@ -335,7 +389,28 @@
   <div class="ticker-inner" id="ticker"></div>
 </div>
 
+<div id="authOverlay" class="auth-overlay hidden">
+  <div class="auth-card">
+    <h2>Collector's <span>Quest</span></h2>
+    <p>Create a free account to keep your collection saved and update it from any device — or browse as a guest (your boards stay on this device only).</p>
+    <div class="auth-tabs">
+      <button id="authTabRegister" class="auth-tab active">Create account</button>
+      <button id="authTabLogin" class="auth-tab">Sign in</button>
+    </div>
+    <input id="authEmail" type="email" placeholder="Email" autocomplete="email" />
+    <input id="authPassword" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" />
+    <p id="authError" class="auth-error hidden"></p>
+    <button id="authSubmit" class="btn auth-submit">Create account</button>
+    <button id="guestBtn" class="guest-btn">Continue as guest →</button>
+    <p class="auth-note">You can create an account any time later from the top of the page.</p>
+  </div>
+</div>
+
 <div class="wrap">
+  <div class="account-bar">
+    <span id="accountStatus" class="account-status"></span>
+    <button id="accountBtn" class="account-btn hidden"></button>
+  </div>
   <header>
     <h1 class="logo display">Collector's <span>Quest</span></h1>
     <p class="tagline">A collector's tracking tool. <b>Track</b> what you own, <b>price</b> your collection, and <b>find</b> every piece you're missing — with live purchase links.</p>
@@ -457,6 +532,11 @@ const API_ENDPOINT = "https://collectors-quest-nine.vercel.app/api/scout";
 /* Optional: your eBay Partner Network campaign ID.
    If set, every eBay buy link earns you affiliate commission. */
 const EBAY_CAMPAIGN_ID = "";
+
+/* Auth + board-sync endpoints live next to the scout endpoint. */
+const API_BASE = API_ENDPOINT.replace(/\/scout\/?$/, "");
+const AUTH_ENDPOINT = API_BASE + "/auth";
+const BOARDS_ENDPOINT = API_BASE + "/boards";
 
 const BANDS = ["#1D4ED8","#0F172A","#334155","#0E7490","#7C3AED","#92400E","#0F766E","#475569"];
 const LOAD_MSGS = [
@@ -605,6 +685,7 @@ function saveSet(){
   if(!activeTopic) return;
   localStorage.setItem("cq:set:"+slugify(activeTopic), JSON.stringify({topic:activeTopic, items, qty, updatedAt}));
   renderSaved();
+  schedulePush();
 }
 function listSaved(){
   const out=[];
@@ -890,6 +971,123 @@ function renderExplore(){
   hydratePendingImages($("exploreSections"));
 }
 
+/* ---------- accounts & board sync ---------- */
+let authToken = localStorage.getItem("cq:token") || null;
+let userEmail = localStorage.getItem("cq:email") || null;
+let authMode = "register", pushTimer = null;
+
+async function authAPI(body){
+  const res = await fetch(AUTH_ENDPOINT, {
+    method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body)
+  });
+  return await res.json();
+}
+function localBoards(){
+  const out = {};
+  listSaved().forEach(slug=>{
+    try{ out[slug] = JSON.parse(localStorage.getItem("cq:set:"+slug)); }catch(e){}
+  });
+  return out;
+}
+function schedulePush(){
+  if(!authToken) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(()=>{
+    fetch(BOARDS_ENDPOINT, {
+      method:"POST",
+      headers: {"Content-Type":"application/json", "Authorization":"Bearer "+authToken},
+      body: JSON.stringify({boards: localBoards()})
+    }).catch(()=>{});
+  }, 1200);
+}
+async function syncFromServer(){
+  if(!authToken) return;
+  try{
+    const res = await fetch(BOARDS_ENDPOINT, {headers:{"Authorization":"Bearer "+authToken}});
+    const data = await res.json();
+    if(!data || typeof data.boards !== "object") return;
+    const server = data.boards || {};
+    const local = localBoards();
+    const slugs = new Set([...Object.keys(server), ...Object.keys(local)]);
+    slugs.forEach(slug=>{
+      const s = server[slug], l = local[slug];
+      const winner = (!l) ? s : (!s) ? l : ((s.updatedAt||0) >= (l.updatedAt||0) ? s : l);
+      if(winner && winner.topic) localStorage.setItem("cq:set:"+slug, JSON.stringify(winner));
+    });
+    renderSaved();
+    schedulePush(); // push the merged result back up
+  }catch(e){ /* offline is fine — local copy still works */ }
+}
+function updateAccountBar(){
+  const status = $("accountStatus"), btn = $("accountBtn");
+  btn.classList.remove("hidden");
+  if(userEmail){
+    status.textContent = "Signed in as "+userEmail+" — collection synced";
+    btn.textContent = "Sign out";
+    btn.onclick = signOut;
+  } else {
+    status.textContent = "Browsing as guest — collection saved on this device only";
+    btn.textContent = "Sign in / Create account";
+    btn.onclick = ()=>{ showAuthError(""); $("authOverlay").classList.remove("hidden"); };
+  }
+}
+function showAuthError(msg){
+  const e = $("authError");
+  if(!msg){ e.classList.add("hidden"); return; }
+  e.textContent = msg; e.classList.remove("hidden");
+}
+function setAuthMode(mode){
+  authMode = mode;
+  $("authTabRegister").classList.toggle("active", mode==="register");
+  $("authTabLogin").classList.toggle("active", mode==="login");
+  $("authSubmit").textContent = mode==="register" ? "Create account" : "Sign in";
+  showAuthError("");
+}
+async function submitAuth(){
+  const email = $("authEmail").value.trim();
+  const password = $("authPassword").value;
+  if(!email || !password){ showAuthError("Please enter your email and password."); return; }
+  const btn = $("authSubmit");
+  btn.disabled = true; btn.textContent = "One moment…";
+  try{
+    const r = await authAPI({action: authMode, email, password});
+    if(r.error){ showAuthError(r.error); return; }
+    authToken = r.token; userEmail = r.email;
+    localStorage.setItem("cq:token", authToken);
+    localStorage.setItem("cq:email", userEmail);
+    localStorage.removeItem("cq:guest");
+    $("authOverlay").classList.add("hidden");
+    $("authPassword").value = "";
+    updateAccountBar();
+    await syncFromServer();
+  }catch(e){
+    showAuthError("Couldn't reach the server — please try again.");
+  }finally{
+    btn.disabled = false;
+    btn.textContent = authMode==="register" ? "Create account" : "Sign in";
+  }
+}
+function signOut(){
+  if(authToken) authAPI({action:"logout", token: authToken}).catch(()=>{});
+  authToken = null; userEmail = null;
+  localStorage.removeItem("cq:token");
+  localStorage.removeItem("cq:email");
+  localStorage.setItem("cq:guest","1");
+  updateAccountBar();
+}
+async function initAuth(){
+  updateAccountBar();
+  if(authToken){
+    try{
+      const r = await authAPI({action:"me", token: authToken});
+      if(r.email){ userEmail = r.email; localStorage.setItem("cq:email", userEmail); updateAccountBar(); syncFromServer(); }
+      else { signOut(); localStorage.removeItem("cq:guest"); $("authOverlay").classList.remove("hidden"); updateAccountBar(); }
+    }catch(e){ /* offline — keep local session for now */ }
+  } else if(!localStorage.getItem("cq:guest")){
+    $("authOverlay").classList.remove("hidden");
+  }
+}
+
 /* ---------- search suggestions ---------- */
 let suggestionItems = [], suggestionIndex = -1;
 function highlightMatch(label, q){
@@ -984,7 +1182,17 @@ document.querySelectorAll("#priceFilterBar .filter-chip").forEach(b=>{
 document.querySelectorAll(".starters .tile").forEach(t=>{
   t.onclick = ()=> goToTopic(t.dataset.topic);
 });
+$("authTabRegister").onclick = ()=> setAuthMode("register");
+$("authTabLogin").onclick = ()=> setAuthMode("login");
+$("authSubmit").onclick = submitAuth;
+$("authPassword").addEventListener("keydown", e=>{ if(e.key==="Enter") submitAuth(); });
+$("guestBtn").onclick = ()=>{
+  localStorage.setItem("cq:guest","1");
+  $("authOverlay").classList.add("hidden");
+  updateAccountBar();
+};
 renderSaved();
+initAuth();
 </script>
 </body>
 </html>
