@@ -4,6 +4,22 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Collector's Quest — Track, Price, and Complete Your Collection</title>
+<meta name="description" content="Search any collectible — cards, coins, comics, toys, vinyl, sneakers — and get a live-priced checklist of the full set. Track what you own, see what it's worth, and buy every piece you're missing." />
+<link rel="canonical" href="https://collectors-quest-nine.vercel.app/" />
+<meta name="theme-color" content="#1D4ED8" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%8E%3C/text%3E%3C/svg%3E" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Collector's Quest" />
+<meta property="og:title" content="Collector's Quest — Track, Price, and Complete Your Collection" />
+<meta property="og:description" content="Search any collectible and get a live-priced checklist of the full set. Track what you own, see what it's worth, and find every piece you're missing." />
+<meta property="og:url" content="https://collectors-quest-nine.vercel.app/" />
+<meta property="og:image" content="https://collectors-quest-nine.vercel.app/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Collector's Quest — Track, Price, and Complete Your Collection" />
+<meta name="twitter:description" content="Search any collectible and get a live-priced checklist of the full set. Track what you own, see what it's worth, and find every piece you're missing." />
+<meta name="twitter:image" content="https://collectors-quest-nine.vercel.app/og.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -281,6 +297,26 @@
   }
   .trade-btn:hover { background: #6D28D9; }
 
+  /* ---- skeleton loading cards ---- */
+  .skel-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 16px;
+    max-width: 1040px; margin: 30px auto 0;
+  }
+  .skel-card {
+    height: 210px; border-radius: 12px; border: 1px solid var(--border);
+    background: linear-gradient(100deg, var(--surface) 30%, var(--accent-soft) 50%, var(--surface) 70%);
+    background-size: 300% 100%; animation: shimmer 1.4s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) { .skel-card { animation: none; } }
+
+  /* ---- footer ---- */
+  .footer { max-width: 1040px; margin: 0 auto; padding: 26px 20px 44px; text-align: center; border-top: 1px solid var(--border); }
+  .footer p { font-size: 12px; color: var(--muted); font-weight: 500; line-height: 1.6; max-width: 640px; margin: 0 auto 6px; }
+
+  @media (max-width: 640px) {
+    .account-bar { margin: -24px auto 18px; justify-content: center; flex-wrap: wrap; text-align: center; }
+  }
+
   /* ---- collectable of the day ---- */
   .daily { max-width: 900px; margin: 30px auto 0; animation: fadeUp 400ms ease both; }
   .daily-card {
@@ -517,6 +553,10 @@
   <div id="loadingBox" class="loading hidden">
     <div class="spinner"></div>
     <p id="loadMsg">Searching current marketplace listings…</p>
+    <div class="skel-grid" aria-hidden="true">
+      <div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div>
+      <div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div>
+    </div>
   </div>
   <p id="errorBox" class="error hidden"></p>
 
@@ -534,6 +574,7 @@
     </div>
     <div class="refresh-row">
       <span id="lastUpdated"></span>
+      <button id="shareBtn" class="refresh-btn" title="Copy a link that opens this collection">🔗 Share</button>
       <button id="refreshBtn" class="refresh-btn" title="Re-check current market prices">↻ Refresh prices</button>
     </div>
     <div class="track">
@@ -574,6 +615,12 @@
   </div>
 </div>
 
+<footer class="footer">
+  <p>Collector's Quest scouts live marketplace data to help you track, price, and complete any collection. Price estimates are informational only and not financial advice.</p>
+  <p>As an eBay Partner, Collector's Quest may earn commission from qualifying purchases made through links on this site.</p>
+</footer>
+
+<script defer src="/_vercel/insights/script.js"></script>
 <script>
 /* =========================================================
    CONFIG — the one thing you MUST change before going live.
@@ -1269,6 +1316,19 @@ $("topicInput").addEventListener("keydown", e=>{
 $("tabBoard").onclick = ()=>{ tab="board"; render(); };
 $("tabTrade").onclick = ()=>{ tab="trade"; render(); };
 $("refreshBtn").onclick = refreshPrices;
+$("shareBtn").onclick = async ()=>{
+  if(!activeTopic) return;
+  const link = location.origin + location.pathname + "?topic=" + encodeURIComponent(activeTopic);
+  const btn = $("shareBtn");
+  try{
+    if(navigator.share && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)){ await navigator.share({title: "Collector's Quest — "+activeTopic, url: link}); return; }
+    await navigator.clipboard.writeText(link);
+    btn.textContent = "✓ Link copied";
+  }catch(e){
+    window.prompt("Copy this link:", link);
+  }
+  setTimeout(()=>{ btn.textContent = "🔗 Share"; }, 2000);
+};
 $("navSearch").onclick = ()=> switchView("search");
 $("navExplore").onclick = ()=> switchView("explore");
 document.querySelectorAll("#priceFilterBar .filter-chip").forEach(b=>{
@@ -1294,6 +1354,18 @@ $("guestBtn").onclick = ()=>{
 renderSaved();
 initAuth();
 loadDaily();
+
+/* shared links: ?topic=… opens the saved copy if we have one, otherwise scouts it */
+const sharedTopic = new URLSearchParams(location.search).get("topic");
+if(sharedTopic){
+  const slug = slugify(sharedTopic);
+  if(localStorage.getItem("cq:set:"+slug)){
+    openSet(slug);
+  } else {
+    $("topicInput").value = sharedTopic;
+    buildBoard();
+  }
+}
 </script>
 </body>
 </html>
