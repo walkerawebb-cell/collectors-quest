@@ -27,12 +27,25 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: var(--bg);
+    background:
+      radial-gradient(900px 480px at 88% -8%, rgba(29,78,216,0.07), transparent 60%),
+      radial-gradient(760px 460px at -8% 12%, rgba(124,58,237,0.055), transparent 55%),
+      radial-gradient(700px 420px at 50% 115%, rgba(22,163,74,0.04), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
     font-family: 'Inter', system-ui, sans-serif;
     color: var(--ink);
     min-height: 100vh;
   }
   .display { font-weight: 800; letter-spacing: -0.01em; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes shimmer { 0% { background-position: 160% 0; } 100% { background-position: -60% 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .tile, .img-fade-in { animation: none !important; }
+    .img-ph.loading { animation: none !important; }
+  }
 
   .ticker { display: none; }
 
@@ -50,13 +63,30 @@
   .tagline b { color: var(--ink); font-weight: 700; }
 
   .input-row { display: flex; gap: 10px; max-width: 680px; margin: 28px auto 10px; flex-wrap: wrap; }
+  .search-wrap { position: relative; flex: 1 1 300px; }
   .input-row input {
-    flex: 1 1 300px; padding: 13px 16px; font-size: 15px;
+    width: 100%; padding: 13px 16px; font-size: 15px;
     border: 1px solid var(--border-strong); border-radius: 10px;
     background: var(--surface); font-family: inherit; font-weight: 500; outline: none;
     color: var(--ink); transition: border-color 120ms ease, box-shadow 120ms ease;
   }
   .input-row input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .suggestions {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 30;
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(15,23,42,0.14); overflow: hidden; max-height: 340px; overflow-y: auto;
+    text-align: left;
+  }
+  .suggestion-item { padding: 10px 14px; cursor: pointer; }
+  .suggestion-item + .suggestion-item { border-top: 1px solid var(--border); }
+  .suggestion-item:hover, .suggestion-item.active { background: var(--accent-soft); }
+  .suggestion-label { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .suggestion-label mark { background: none; color: var(--accent); font-weight: 800; }
+  .suggestion-sub { font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 1px; }
+  .suggestion-tag {
+    display: inline-block; margin-left: 8px; font-size: 10px; font-weight: 700; letter-spacing: 0.3px;
+    text-transform: uppercase; color: var(--violet); background: var(--violet-soft); border-radius: 999px; padding: 1px 8px;
+  }
   .btn {
     padding: 13px 24px; font-size: 15px; letter-spacing: 0;
     font-family: inherit; font-weight: 700;
@@ -82,10 +112,15 @@
     border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px;
     padding: 16px; cursor: pointer; text-align: left;
     color: var(--ink); font-family: inherit;
-    transition: box-shadow 120ms ease, transform 120ms ease;
+    transition: box-shadow 160ms ease, transform 160ms ease;
     box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    animation: fadeUp 400ms ease both;
   }
-  .tile:hover, .tile:focus-visible { box-shadow: 0 6px 16px rgba(15,23,42,0.08); transform: translateY(-2px); }
+  .tile:hover, .tile:focus-visible { box-shadow: 0 10px 24px rgba(15,23,42,0.1); transform: translateY(-3px); }
+  .tile-grid .tile:nth-child(1){animation-delay:0ms} .tile-grid .tile:nth-child(2){animation-delay:30ms}
+  .tile-grid .tile:nth-child(3){animation-delay:60ms} .tile-grid .tile:nth-child(4){animation-delay:90ms}
+  .tile-grid .tile:nth-child(5){animation-delay:120ms} .tile-grid .tile:nth-child(6){animation-delay:150ms}
+  .tile-grid .tile:nth-child(n+7){animation-delay:180ms}
   .tile h3 { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
   .tile p { font-size: 13px; font-weight: 400; color: var(--muted); }
   .t-pink   { border-left-color: #E11D48; }
@@ -188,9 +223,14 @@
     background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
     display: flex; flex-direction: column; overflow: hidden;
     box-shadow: 0 1px 2px rgba(15,23,42,0.04);
-    transition: box-shadow 120ms ease, transform 120ms ease;
+    transition: box-shadow 160ms ease, transform 160ms ease;
+    animation: fadeUp 400ms ease both;
   }
-  .card:hover { box-shadow: 0 6px 16px rgba(15,23,42,0.08); transform: translateY(-2px); }
+  .card:hover { box-shadow: 0 10px 24px rgba(15,23,42,0.1); transform: translateY(-3px); }
+  .grid .card:nth-child(1){animation-delay:0ms} .grid .card:nth-child(2){animation-delay:25ms}
+  .grid .card:nth-child(3){animation-delay:50ms} .grid .card:nth-child(4){animation-delay:75ms}
+  .grid .card:nth-child(5){animation-delay:100ms} .grid .card:nth-child(6){animation-delay:125ms}
+  .grid .card:nth-child(n+7){animation-delay:150ms}
   .card-band { border-bottom: 1px solid rgba(255,255,255,0.12); padding: 12px 13px; min-height: 56px; position: relative; }
   .card-band h3 {
     font-size: 14px; letter-spacing: 0;
@@ -258,6 +298,13 @@
     width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
     font-size: 30px; font-weight: 800; color: var(--accent); background: var(--accent-soft);
   }
+  .img-ph.loading {
+    color: transparent;
+    background: linear-gradient(100deg, var(--accent-soft) 30%, #E4ECFF 50%, var(--accent-soft) 70%);
+    background-size: 300% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+  .img-fade-in { animation: fadeIn 350ms ease both; }
   .tile-img { height: 84px; border-radius: 8px 8px 0 0; overflow: hidden; margin: -16px -16px 12px; background: var(--accent-soft); }
   .tile-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .tile-img .img-ph { font-size: 22px; }
@@ -301,7 +348,10 @@
 
   <div id="viewSearch">
   <div class="input-row">
-    <input id="topicInput" placeholder='Search any collection… "1999 Pokémon Base Set holos"' />
+    <div class="search-wrap">
+      <input id="topicInput" placeholder='Search any collection… "1999 Pokémon Base Set holos"' autocomplete="off" />
+      <div id="suggestions" class="suggestions hidden"></div>
+    </div>
     <button id="buildBtn" class="btn">Build My Collection</button>
   </div>
 
@@ -458,11 +508,22 @@ const $ = (id) => document.getElementById(id);
 /* ---------- images (Wikipedia REST API — free, no key required) ---------- */
 const imgCache = new Map();   // query -> url | null (only set once definitively known)
 const imgInFlight = new Map(); // query -> Promise
+const WIKI_STOPWORDS = new Set(["the","and","for","with","from","rookie","card","cards","base","parallel","parallels","insert","inserts","autograph","autographs","signature","signatures","edition","holo","holographic","collectible","collectibles","vintage","rare","most","valuable"]);
+function meaningfulWords(s){
+  return (s||"").toLowerCase().replace(/[^a-z0-9\s]/g," ").split(/\s+/)
+    .filter(w => w.length>=4 && /[a-z]/.test(w) && !WIKI_STOPWORDS.has(w));
+}
+function isRelevantMatch(query, title){
+  const qWords = new Set(meaningfulWords(query));
+  if(!qWords.size) return true;
+  return meaningfulWords(title).some(w=>qWords.has(w));
+}
 async function fetchImageUrl(query){
   const sr = await fetch("https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=1&format=json&origin=*&srsearch=" + encodeURIComponent(query));
   const sd = await sr.json();
   const title = sd && sd.query && sd.query.search && sd.query.search[0] && sd.query.search[0].title;
   if(!title) return null;
+  if(!isRelevantMatch(query, title)) return null;
   const rr = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title));
   const rd = await rr.json();
   const url = (rd.thumbnail && rd.thumbnail.source) || null;
@@ -485,7 +546,7 @@ function imgSlotHTML(query, size){
   const initial = esc((query||"?").trim().charAt(0).toUpperCase());
   if(cached) return '<img src="'+esc(cached)+'" alt="" loading="lazy">';
   if(cached === null) return '<div class="img-ph">'+initial+'</div>';
-  return '<div class="img-ph" data-q="'+esc(query)+'">'+initial+'</div>';
+  return '<div class="img-ph loading" data-q="'+esc(query)+'">'+initial+'</div>';
 }
 function hydratePendingImages(root){
   if(!root) return;
@@ -499,7 +560,7 @@ function hydratePendingImages(root){
     resolveImage(q).then(url=>{
       if(url && el.isConnected){
         const parent = el.parentElement;
-        if(parent) parent.innerHTML = '<img src="'+esc(url)+'" alt="" loading="lazy">';
+        if(parent) parent.innerHTML = '<img class="img-fade-in" src="'+esc(url)+'" alt="" loading="lazy">';
       }
     }).finally(next);
   }
@@ -829,9 +890,84 @@ function renderExplore(){
   hydratePendingImages($("exploreSections"));
 }
 
+/* ---------- search suggestions ---------- */
+let suggestionItems = [], suggestionIndex = -1;
+function highlightMatch(label, q){
+  const i = label.toLowerCase().indexOf(q);
+  if(i<0) return esc(label);
+  return esc(label.slice(0,i)) + '<mark>' + esc(label.slice(i,i+q.length)) + '</mark>' + esc(label.slice(i+q.length));
+}
+function getSuggestions(query){
+  const q = query.trim().toLowerCase();
+  if(!q) return [];
+  const seen = new Set();
+  const out = [];
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    if(k && k.startsWith("cq:set:")){
+      try{
+        const d = JSON.parse(localStorage.getItem(k));
+        if(d.topic && d.topic.toLowerCase().includes(q) && !seen.has(d.topic.toLowerCase())){
+          seen.add(d.topic.toLowerCase());
+          out.push({label:d.topic, sub:"Your saved board", topic:d.topic, tag:"Saved"});
+        }
+      }catch(e){}
+    }
+  }
+  EXPLORE_CATEGORIES.forEach(c=>{
+    const hay = (c.name+" "+c.topic).toLowerCase();
+    if(hay.includes(q) && !seen.has(c.topic.toLowerCase())){
+      seen.add(c.topic.toLowerCase());
+      out.push({label:c.name, sub:c.blurb, topic:c.topic, tag:null});
+    }
+  });
+  return out.slice(0,7);
+}
+function renderSuggestions(){
+  const box = $("suggestions");
+  const q = $("topicInput").value.trim().toLowerCase();
+  suggestionItems = getSuggestions(q);
+  suggestionIndex = -1;
+  if(!suggestionItems.length){ box.classList.add("hidden"); box.innerHTML=""; return; }
+  box.innerHTML = suggestionItems.map((s,i)=>
+    '<div class="suggestion-item" data-i="'+i+'">'
+    + '<div class="suggestion-label">'+highlightMatch(s.label,q)+(s.tag?'<span class="suggestion-tag">'+esc(s.tag)+'</span>':'')+'</div>'
+    + '<div class="suggestion-sub">'+esc(s.sub)+'</div>'
+    + '</div>'
+  ).join("");
+  box.classList.remove("hidden");
+  box.querySelectorAll(".suggestion-item").forEach(el=>{
+    el.onmousedown = (e)=>{ e.preventDefault(); pickSuggestion(parseInt(el.dataset.i,10)); };
+  });
+}
+function pickSuggestion(i){
+  const s = suggestionItems[i];
+  if(!s) return;
+  $("suggestions").classList.add("hidden");
+  goToTopic(s.topic);
+}
+function updateSuggestionActive(){
+  $("suggestions").querySelectorAll(".suggestion-item").forEach((el,i)=>{
+    el.classList.toggle("active", i===suggestionIndex);
+  });
+}
+
 /* ---------- wire up ---------- */
-$("buildBtn").onclick = buildBoard;
-$("topicInput").addEventListener("keydown", e=>{ if(e.key==="Enter") buildBoard(); });
+$("buildBtn").onclick = ()=>{ $("suggestions").classList.add("hidden"); buildBoard(); };
+$("topicInput").addEventListener("input", renderSuggestions);
+$("topicInput").addEventListener("focus", renderSuggestions);
+$("topicInput").addEventListener("blur", ()=>{ setTimeout(()=>$("suggestions").classList.add("hidden"), 120); });
+$("topicInput").addEventListener("keydown", e=>{
+  const open = !$("suggestions").classList.contains("hidden") && suggestionItems.length;
+  if(open && e.key==="ArrowDown"){ e.preventDefault(); suggestionIndex = Math.min(suggestionIndex+1, suggestionItems.length-1); updateSuggestionActive(); return; }
+  if(open && e.key==="ArrowUp"){ e.preventDefault(); suggestionIndex = Math.max(suggestionIndex-1, 0); updateSuggestionActive(); return; }
+  if(open && e.key==="Escape"){ $("suggestions").classList.add("hidden"); return; }
+  if(e.key==="Enter"){
+    if(open && suggestionIndex>=0){ e.preventDefault(); pickSuggestion(suggestionIndex); return; }
+    $("suggestions").classList.add("hidden");
+    buildBoard();
+  }
+});
 $("tabBoard").onclick = ()=>{ tab="board"; render(); };
 $("tabTrade").onclick = ()=>{ tab="trade"; render(); };
 $("refreshBtn").onclick = refreshPrices;
