@@ -3,261 +3,282 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Collector's Quest — Track it. Complete it. Buy the rest.</title>
+<title>Collector's Quest — Track, Price, and Complete Your Collection</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #1B1035;          /* deep arcade indigo */
-    --bg2: #2A1B52;
-    --paper: #FFF9F0;       /* card face */
-    --ink: #1B1035;
-    --pink: #FF3D8A;
-    --cyan: #22D3EE;
-    --lemon: #FFD52E;
-    --orange: #FF7A1A;
-    --lime: #7CE93B;
-    --violet: #9D6BFF;
+    --bg: #F7F9FC;
+    --surface: #FFFFFF;
+    --border: #E3E8EF;
+    --border-strong: #CBD5E1;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #1D4ED8;
+    --accent-dark: #1E3A8A;
+    --accent-soft: #EEF3FF;
+    --success: #16A34A;
+    --success-soft: #ECFDF3;
+    --danger: #DC2626;
+    --danger-soft: #FEF2F2;
+    --violet: #7C3AED;
+    --violet-soft: #F5F3FF;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background:
-      radial-gradient(1000px 500px at 85% -10%, rgba(157,107,255,0.35), transparent 60%),
-      radial-gradient(900px 500px at -10% 30%, rgba(34,211,238,0.22), transparent 55%),
-      radial-gradient(800px 600px at 60% 110%, rgba(255,61,138,0.25), transparent 60%),
-      var(--bg);
-    font-family: 'Nunito', system-ui, sans-serif;
+    background: var(--bg);
+    font-family: 'Inter', system-ui, sans-serif;
     color: var(--ink);
     min-height: 100vh;
   }
-  .display { font-family: 'Lilita One', 'Trebuchet MS', sans-serif; font-weight: 400; }
+  .display { font-weight: 800; letter-spacing: -0.01em; }
 
-  /* ticker tape */
-  .ticker {
-    background: var(--lemon);
-    border-bottom: 3px solid var(--ink);
-    overflow: hidden; white-space: nowrap;
-    font-family: 'Lilita One', sans-serif;
-    font-size: 14px; letter-spacing: 2px; color: var(--ink);
-    padding: 7px 0;
-  }
-  .ticker-inner { display: inline-block; animation: tick 22s linear infinite; }
-  @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-  @media (prefers-reduced-motion: reduce) { .ticker-inner { animation: none; } }
+  .ticker { display: none; }
 
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 44px 20px 80px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 56px 20px 80px; }
 
   header { text-align: center; margin-bottom: 30px; }
   h1.logo {
-    font-size: clamp(40px, 7vw, 68px);
-    line-height: 1;
-    color: #fff;
-    text-shadow: 4px 4px 0 var(--pink), 8px 8px 0 rgba(0,0,0,0.35);
-    letter-spacing: 2px;
+    font-size: clamp(32px, 5vw, 46px);
+    line-height: 1.1;
+    color: var(--ink);
+    letter-spacing: -0.02em;
   }
-  h1.logo span { color: var(--lemon); }
-  .tagline { color: #EDE6FF; margin-top: 14px; font-size: 18px; font-weight: 700; }
-  .tagline b { color: var(--cyan); }
+  h1.logo span { color: var(--accent); }
+  .tagline { color: var(--muted); margin: 14px auto 0; font-size: 16px; font-weight: 500; max-width: 560px; line-height: 1.5; }
+  .tagline b { color: var(--ink); font-weight: 700; }
 
-  .input-row { display: flex; gap: 10px; max-width: 680px; margin: 26px auto 10px; flex-wrap: wrap; }
+  .input-row { display: flex; gap: 10px; max-width: 680px; margin: 28px auto 10px; flex-wrap: wrap; }
   .input-row input {
-    flex: 1 1 300px; padding: 15px 18px; font-size: 16px;
-    border: 3px solid var(--ink); border-radius: 14px;
-    background: var(--paper); font-family: inherit; font-weight: 700; outline: none;
-    box-shadow: 0 5px 0 rgba(0,0,0,0.4);
+    flex: 1 1 300px; padding: 13px 16px; font-size: 15px;
+    border: 1px solid var(--border-strong); border-radius: 10px;
+    background: var(--surface); font-family: inherit; font-weight: 500; outline: none;
+    color: var(--ink); transition: border-color 120ms ease, box-shadow 120ms ease;
   }
-  .input-row input:focus { border-color: var(--pink); }
+  .input-row input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .btn {
-    padding: 15px 28px; font-size: 17px; letter-spacing: 1px;
-    font-family: 'Lilita One', sans-serif;
-    background: linear-gradient(180deg, var(--pink), #E02870);
-    color: #fff; border: 3px solid var(--ink); border-radius: 14px;
-    box-shadow: 0 5px 0 rgba(0,0,0,0.4);
-    cursor: pointer; transition: transform 80ms ease;
+    padding: 13px 24px; font-size: 15px; letter-spacing: 0;
+    font-family: inherit; font-weight: 700;
+    background: var(--accent);
+    color: #fff; border: none; border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.06);
+    cursor: pointer; transition: background 120ms ease;
   }
-  .btn:hover { transform: translateY(-2px); }
-  .btn:disabled { background: #6b6480; cursor: wait; transform: none; }
+  .btn:hover { background: var(--accent-dark); }
+  .btn:disabled { background: var(--border-strong); color: var(--muted); cursor: wait; }
 
   /* ---- starter categories ---- */
-  .starters { max-width: 900px; margin: 26px auto 0; text-align: center; }
+  .starters { max-width: 900px; margin: 30px auto 0; text-align: center; }
   .starters-label {
-    color: #C9BDF0; font-size: 13px; letter-spacing: 3px; text-transform: uppercase;
-    font-weight: 800; margin-bottom: 14px;
+    color: var(--muted); font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
+    font-weight: 700; margin-bottom: 14px;
   }
   .tile-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px;
   }
   .tile {
-    border: 3px solid var(--ink); border-radius: 16px;
-    padding: 16px 14px 14px; cursor: pointer; text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px;
+    padding: 16px; cursor: pointer; text-align: left;
     color: var(--ink); font-family: inherit;
-    transition: transform 90ms ease, box-shadow 90ms ease;
-    position: relative;
+    transition: box-shadow 120ms ease, transform 120ms ease;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.04);
   }
-  .tile:hover, .tile:focus-visible { transform: translateY(-3px) rotate(-1deg); }
-  .tile .emoji { font-size: 26px; }
-  .tile h3 { font-family: 'Lilita One', sans-serif; font-size: 16px; margin: 6px 0 2px; letter-spacing: 0.5px; }
-  .tile p { font-size: 12.5px; font-weight: 700; opacity: 0.75; }
-  .tile .go {
-    position: absolute; top: 12px; right: 12px;
-    font-family: 'Lilita One', sans-serif; font-size: 13px;
-    background: #fff; border: 2px solid var(--ink); border-radius: 999px;
-    padding: 2px 9px;
-  }
-  .t-pink   { background: var(--pink);  box-shadow: 0 6px 0 #B01F5C; color:#fff; }
-  .t-pink p { opacity: 0.9; }
-  .t-cyan   { background: var(--cyan);  box-shadow: 0 6px 0 #0E97B0; }
-  .t-lemon  { background: var(--lemon); box-shadow: 0 6px 0 #C6A200; }
-  .t-orange { background: var(--orange);box-shadow: 0 6px 0 #C25404; }
-  .t-lime   { background: var(--lime);  box-shadow: 0 6px 0 #4FA81C; }
-  .t-violet { background: var(--violet);box-shadow: 0 6px 0 #6A3ED6; color:#fff; }
-  .t-violet p { opacity: 0.9; }
+  .tile:hover, .tile:focus-visible { box-shadow: 0 6px 16px rgba(15,23,42,0.08); transform: translateY(-2px); }
+  .tile h3 { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+  .tile p { font-size: 13px; font-weight: 400; color: var(--muted); }
+  .t-pink   { border-left-color: #E11D48; }
+  .t-cyan   { border-left-color: #0891B2; }
+  .t-lemon  { border-left-color: #CA8A04; }
+  .t-orange { border-left-color: #EA580C; }
+  .t-lime   { border-left-color: #16A34A; }
+  .t-violet { border-left-color: #7C3AED; }
 
-  .saved { text-align: center; margin: 22px 0 0; color: #C9BDF0; font-size: 13px; font-weight: 700; }
+  .saved { text-align: center; margin: 22px 0 0; color: var(--muted); font-size: 13px; font-weight: 500; }
   .saved button {
-    margin: 4px; padding: 6px 14px; font-size: 13px; font-weight: 800;
-    background: transparent; color: #fff;
-    border: 2px solid var(--violet); border-radius: 999px; cursor: pointer; font-family: inherit;
+    margin: 4px; padding: 6px 14px; font-size: 13px; font-weight: 600;
+    background: var(--surface); color: var(--ink);
+    border: 1px solid var(--border-strong); border-radius: 999px; cursor: pointer; font-family: inherit;
+    transition: background 120ms ease, border-color 120ms ease;
   }
-  .saved button:hover { background: var(--violet); }
+  .saved button:hover { background: var(--accent-soft); border-color: var(--accent); }
 
-  .loading { text-align: center; color: #fff; margin-top: 44px; }
+  .loading { text-align: center; color: var(--muted); margin-top: 44px; }
   .spinner {
-    width: 52px; height: 52px; margin: 0 auto 16px;
-    border: 6px solid var(--lemon); border-top-color: var(--pink);
+    width: 36px; height: 36px; margin: 0 auto 16px;
+    border: 3px solid var(--border); border-top-color: var(--accent);
     border-radius: 50%; animation: spin 0.9s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
-  .loading p { font-size: 17px; font-weight: 700; }
-  .error { text-align: center; color: #FFB3C8; margin-top: 20px; font-size: 15px; font-weight: 700; }
-
-  /* ---- stats / bank ---- */
-  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 34px 0 22px; }
-  .stat {
-    flex: 1 1 150px; background: var(--paper);
-    border: 3px solid var(--ink); border-radius: 16px;
-    padding: 12px 14px; text-align: center;
+  .loading p { font-size: 14px; font-weight: 500; }
+  .error {
+    text-align: center; color: var(--danger); margin: 20px auto 0; font-size: 14px; font-weight: 600;
+    max-width: 680px; padding: 12px 16px; background: var(--danger-soft);
+    border: 1px solid #FCA5A5; border-radius: 8px;
   }
-  .stat b { display: block; font-family: 'Lilita One', sans-serif; font-size: 22px; }
-  .stat span { font-size: 11.5px; letter-spacing: 1px; text-transform: uppercase; opacity: 0.7; font-weight: 800; }
-  .s-owned   { box-shadow: 0 5px 0 var(--lime); }
-  .s-full    { box-shadow: 0 5px 0 var(--cyan); }
-  .s-missing { box-shadow: 0 5px 0 var(--pink); }
-  .s-trade   { box-shadow: 0 5px 0 var(--violet); }
 
-  .track-head { display: flex; justify-content: space-between; color: #fff; margin-bottom: 8px; font-size: 14px; font-weight: 800; flex-wrap: wrap; gap: 6px; }
+  /* ---- stats ---- */
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 36px 0 22px; }
+  .stat {
+    flex: 1 1 150px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; text-align: center;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+  }
+  .stat b { display: block; font-size: 21px; font-weight: 800; margin-bottom: 4px; }
+  .stat span { font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .s-owned   { border-top: 3px solid var(--success); }
+  .s-full    { border-top: 3px solid var(--accent); }
+  .s-missing { border-top: 3px solid var(--danger); }
+  .s-trade   { border-top: 3px solid var(--violet); }
+
+  .track-head { display: flex; justify-content: space-between; color: var(--ink); margin-bottom: 8px; font-size: 14px; font-weight: 700; flex-wrap: wrap; gap: 6px; }
   .track {
-    position: relative; height: 30px;
-    background: var(--bg2); border: 3px solid var(--ink); border-radius: 999px;
-    margin-bottom: 30px; box-shadow: inset 0 3px 6px rgba(0,0,0,0.4);
+    position: relative; height: 10px;
+    background: var(--border); border-radius: 999px;
+    margin-bottom: 26px;
   }
   .track-fill {
     height: 100%; width: 0%; border-radius: 999px;
-    background: linear-gradient(90deg, var(--cyan), var(--lime), var(--lemon), var(--orange), var(--pink));
+    background: var(--accent);
     transition: width 400ms ease;
   }
-  .token {
-    position: absolute; top: -12px; left: -16px;
-    width: 32px; height: 32px; border-radius: 50%;
-    background: var(--paper); border: 3px solid var(--ink);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 16px; transition: left 400ms ease;
-    box-shadow: 0 3px 0 rgba(0,0,0,0.4);
-  }
+  .token { display: none; }
   .full-set {
-    text-align: center; color: var(--lemon);
-    font-family: 'Lilita One', sans-serif;
-    letter-spacing: 3px; margin: -16px 0 22px; display: none;
-    text-shadow: 2px 2px 0 rgba(0,0,0,0.4);
+    text-align: center; color: var(--success);
+    font-weight: 700; font-size: 14px;
+    letter-spacing: 0.2px; margin: -14px 0 22px; display: none;
   }
 
   .refresh-row {
     display: flex; align-items: center; justify-content: flex-end; gap: 10px;
     margin: -6px 0 14px;
   }
-  #lastUpdated { color: #C9BDF0; font-size: 12px; font-weight: 700; }
+  #lastUpdated { color: var(--muted); font-size: 12px; font-weight: 500; }
   .refresh-btn {
-    font-family: 'Lilita One', sans-serif; letter-spacing: 0.5px; font-size: 12.5px;
-    padding: 7px 14px; border: 2px solid var(--ink); border-radius: 999px; cursor: pointer;
-    background: var(--cyan); color: var(--ink); box-shadow: 0 3px 0 rgba(0,0,0,0.35);
-    transition: transform 80ms ease;
+    font-family: inherit; letter-spacing: 0; font-size: 13px; font-weight: 600;
+    padding: 7px 14px; border: 1px solid var(--border-strong); border-radius: 8px; cursor: pointer;
+    background: var(--surface); color: var(--ink);
+    transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
   }
-  .refresh-btn:hover { transform: translateY(-1px); }
-  .refresh-btn:disabled { background: #6b6480; color: #EDE6FF; cursor: wait; transform: none; }
+  .refresh-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); }
+  .refresh-btn:disabled { background: var(--border); color: var(--muted); cursor: wait; }
 
-  .tabs { display: flex; gap: 8px; }
+  .tabs { display: flex; gap: 4px; }
   .tab {
-    padding: 11px 24px; font-family: 'Lilita One', sans-serif;
-    letter-spacing: 1px; font-size: 15px; cursor: pointer;
-    border: 3px solid var(--ink); border-radius: 14px 14px 0 0; border-bottom: none;
-    background: var(--bg2); color: #C9BDF0;
+    padding: 10px 20px; font-family: inherit;
+    letter-spacing: 0; font-size: 14px; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--border); border-radius: 8px 8px 0 0; border-bottom: none;
+    background: transparent; color: var(--muted);
   }
-  .tab.active { background: var(--paper); color: var(--ink); }
+  .tab.active { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
   .tab .badge {
-    margin-left: 8px; background: var(--pink); color: #fff;
-    border-radius: 50%; padding: 2px 8px; font-size: 12px;
+    margin-left: 6px; background: var(--accent); color: #fff;
+    border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 700;
   }
-  .tab-body { border-top: 3px solid var(--ink); padding-top: 20px; }
-  .trade-note { color: #EDE6FF; font-size: 14.5px; font-weight: 700; margin-bottom: 14px; }
-  .trade-note b { color: var(--lemon); }
-  .trade-empty { color: #C9BDF0; text-align: center; padding: 30px 0; font-size: 15px; font-weight: 700; }
+  .tab-body { border-top: 1px solid var(--border-strong); padding-top: 20px; }
+  .trade-note { color: var(--muted); font-size: 14px; font-weight: 500; margin-bottom: 14px; }
+  .trade-note b { color: var(--ink); font-weight: 700; }
+  .trade-empty { color: var(--muted); text-align: center; padding: 30px 0; font-size: 14px; font-weight: 500; }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 16px; }
   .card {
-    background: var(--paper); border: 3px solid var(--ink); border-radius: 18px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
     display: flex; flex-direction: column; overflow: hidden;
-    transition: transform 90ms ease;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    transition: box-shadow 120ms ease, transform 120ms ease;
   }
-  .card:hover { transform: translateY(-3px); }
-  .card-band { border-bottom: 3px solid var(--ink); padding: 11px 13px; min-height: 60px; position: relative; }
+  .card:hover { box-shadow: 0 6px 16px rgba(15,23,42,0.08); transform: translateY(-2px); }
+  .card-band { border-bottom: 1px solid rgba(255,255,255,0.12); padding: 12px 13px; min-height: 56px; position: relative; }
   .card-band h3 {
-    font-family: 'Lilita One', sans-serif; font-size: 14.5px; letter-spacing: 0.5px;
-    color: #fff; text-transform: uppercase; line-height: 1.3;
-    text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+    font-size: 14px; letter-spacing: 0;
+    color: #fff; line-height: 1.35; font-weight: 700;
   }
   .dupe-tag {
     position: absolute; top: 8px; right: 8px;
-    background: var(--lemon); color: var(--ink);
-    font-family: 'Lilita One', sans-serif; font-size: 11px;
-    border: 2px solid var(--ink); border-radius: 999px; padding: 2px 8px;
+    background: var(--surface); color: var(--ink);
+    font-size: 11px; font-weight: 700;
+    border: 1px solid var(--border-strong); border-radius: 999px; padding: 2px 8px;
   }
-  .card-body { padding: 13px 13px 15px; flex: 1; display: flex; flex-direction: column; gap: 9px; }
-  .card-detail { font-size: 13px; font-weight: 700; opacity: 0.8; }
-  .card-meta { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
-  .rarity { border-radius: 999px; padding: 1px 10px; border: 2px solid var(--ink); font-size: 11.5px; }
-  .r-common { background: #E8E2D6; } .r-uncommon { background: var(--cyan); }
-  .r-rare { background: var(--orange); color: #fff; } .r-grail { background: var(--pink); color: #fff; }
+  .card-body { padding: 14px 13px 15px; flex: 1; display: flex; flex-direction: column; gap: 9px; }
+  .card-detail { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .card-meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; }
+  .rarity { border-radius: 6px; padding: 2px 9px; font-size: 11px; font-weight: 700; letter-spacing: 0.2px; }
+  .r-common { background: #F1F5F9; color: #475569; } .r-uncommon { background: #DBEAFE; color: #1D4ED8; }
+  .r-rare { background: #FEF3C7; color: #92400E; } .r-grail { background: #F5F3FF; color: #6D28D9; }
 
   .stepper { display: flex; align-items: center; gap: 8px; margin-top: auto; }
   .step-btn {
-    width: 36px; height: 36px; font-size: 19px; font-weight: 800;
-    border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); cursor: pointer;
+    width: 34px; height: 34px; font-size: 18px; font-weight: 700;
+    border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); cursor: pointer;
+    color: var(--ink); transition: background 120ms ease, border-color 120ms ease;
   }
-  .step-btn:hover { background: var(--lemon); }
-  .step-btn:disabled { opacity: 0.35; cursor: default; background: var(--paper); }
+  .step-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+  .step-btn:disabled { opacity: 0.4; cursor: default; background: var(--surface); }
   .own-state {
     flex: 1; text-align: center; padding: 8px 0;
-    font-family: 'Lilita One', sans-serif; font-size: 12.5px; letter-spacing: 1px;
-    border: 2px solid var(--ink); border-radius: 10px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.2px; color: var(--muted);
+    border: 1px solid var(--border-strong); border-radius: 8px;
   }
-  .own-state.owned { background: var(--lime); }
+  .own-state.owned { background: var(--success-soft); color: var(--success); border-color: #86EFAC; }
   .buy-link {
     display: block; padding: 10px 8px; text-align: center; text-decoration: none;
-    font-family: 'Lilita One', sans-serif; font-size: 13px; letter-spacing: 1px;
-    border: 2px solid var(--ink); border-radius: 10px;
-    background: linear-gradient(180deg, var(--lemon), #F2BF00); color: var(--ink);
-    box-shadow: 0 3px 0 rgba(0,0,0,0.3);
+    font-size: 13px; letter-spacing: 0; font-weight: 700;
+    border: none; border-radius: 8px;
+    background: var(--accent); color: #fff;
+    transition: background 120ms ease;
   }
-  .buy-link:hover { filter: brightness(1.05); }
-  .buy-link small { font-family: 'Nunito', sans-serif; font-weight: 700; opacity: 0.7; }
-  .trade-info { font-size: 13px; font-weight: 700; margin-top: auto; }
+  .buy-link:hover { background: var(--accent-dark); }
+  .buy-link small { font-weight: 500; opacity: 0.85; }
+  .trade-info { font-size: 13px; font-weight: 500; color: var(--muted); margin-top: auto; }
   .trade-btn {
     width: 100%; margin-top: 8px; padding: 9px;
-    border: 2px solid var(--ink); border-radius: 10px; background: var(--violet); color: #fff;
-    font-family: 'Lilita One', sans-serif; letter-spacing: 1px; cursor: pointer;
+    border: none; border-radius: 8px; background: var(--violet); color: #fff;
+    font-family: inherit; font-weight: 700; letter-spacing: 0; cursor: pointer;
+    transition: background 120ms ease;
   }
+  .trade-btn:hover { background: #6D28D9; }
+
+  /* ---- top nav ---- */
+  .topnav { display: flex; justify-content: center; gap: 6px; margin: 0 0 34px; }
+  .nav-tab {
+    padding: 9px 20px; font-family: inherit; font-size: 14px; font-weight: 600;
+    background: transparent; color: var(--muted); border: 1px solid transparent; border-radius: 8px;
+    cursor: pointer; transition: background 120ms ease, color 120ms ease;
+  }
+  .nav-tab:hover { background: var(--accent-soft); color: var(--accent-dark); }
+  .nav-tab.active { background: var(--surface); color: var(--ink); border-color: var(--border); box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+
+  /* ---- item / tile images ---- */
+  .card-img { height: 130px; background: var(--accent-soft); overflow: hidden; }
+  .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .img-ph {
+    width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    font-size: 30px; font-weight: 800; color: var(--accent); background: var(--accent-soft);
+  }
+  .tile-img { height: 84px; border-radius: 8px 8px 0 0; overflow: hidden; margin: -16px -16px 12px; background: var(--accent-soft); }
+  .tile-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile-img .img-ph { font-size: 22px; }
+
+  /* ---- price filter ---- */
+  .filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 20px; }
+  .filter-label { font-size: 13px; font-weight: 600; color: var(--muted); margin-right: 2px; }
+  .filter-chip {
+    padding: 6px 14px; font-family: inherit; font-size: 13px; font-weight: 600;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong);
+    border-radius: 999px; cursor: pointer; transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+  .filter-chip:hover { border-color: var(--accent); }
+  .filter-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .filter-empty { color: var(--muted); text-align: center; padding: 30px 0; font-size: 14px; font-weight: 500; }
+
+  /* ---- explore page ---- */
+  .explore-intro { color: var(--muted); font-size: 15px; font-weight: 500; text-align: center; max-width: 600px; margin: 0 auto 34px; }
+  .explore-section { margin-bottom: 30px; }
+  .explore-section-title { font-size: 13px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+
   .hidden { display: none !important; }
 </style>
 </head>
@@ -269,48 +290,46 @@
 
 <div class="wrap">
   <header>
-    <h1 class="logo display">COLLECTOR'S <span>QUEST</span></h1>
-    <p class="tagline">Part game, part marketplace. <b>Track</b> what you own, <b>price</b> your collection, and <b>buy</b> every piece you're missing — with live links.</p>
+    <h1 class="logo display">Collector's <span>Quest</span></h1>
+    <p class="tagline">A collector's tracking tool. <b>Track</b> what you own, <b>price</b> your collection, and <b>find</b> every piece you're missing — with live purchase links.</p>
   </header>
 
+  <nav class="topnav">
+    <button id="navSearch" class="nav-tab active">Search</button>
+    <button id="navExplore" class="nav-tab">Explore</button>
+  </nav>
+
+  <div id="viewSearch">
   <div class="input-row">
     <input id="topicInput" placeholder='Search any collection… "1999 Pokémon Base Set holos"' />
-    <button id="buildBtn" class="btn">BUILD MY BOARD</button>
+    <button id="buildBtn" class="btn">Build My Collection</button>
   </div>
 
   <div class="starters" id="starters">
     <p class="starters-label">— Or start with a popular collection —</p>
     <div class="tile-grid">
       <button class="tile t-lemon" data-topic="Pokémon TCG 1999 Base Set holographic cards">
-        <span class="go">GO →</span><span class="emoji">⚡</span>
         <h3>Pokémon Cards</h3><p>The '99 Base Set holos — where card collecting begins</p>
       </button>
       <button class="tile t-cyan" data-topic="2026 Topps Series 1 baseball cards top rookies and inserts">
-        <span class="go">GO →</span><span class="emoji">⚾</span>
         <h3>2026 Baseball Cards</h3><p>This year's Topps rookies &amp; chase inserts</p>
       </button>
       <button class="tile t-pink" data-topic="2025-26 Panini Prizm basketball cards top rookies">
-        <span class="go">GO →</span><span class="emoji">🏀</span>
         <h3>Basketball Cards</h3><p>Current-season Prizm rookies everyone's hunting</p>
       </button>
       <button class="tile t-orange" data-topic="vintage 1980s G.I. Joe and Transformers action figures most valuable">
-        <span class="go">GO →</span><span class="emoji">🤖</span>
         <h3>Action Figures</h3><p>'80s icons — the toys that rule the resale market</p>
       </button>
       <button class="tile t-lime" data-topic="most valuable Funko Pop figures to collect">
-        <span class="go">GO →</span><span class="emoji">🎁</span>
         <h3>Funko Pops</h3><p>Grails and vaulted pops worth real money</p>
       </button>
       <button class="tile t-violet" data-topic="key issue comic books every collector should own">
-        <span class="go">GO →</span><span class="emoji">💥</span>
         <h3>Comic Books</h3><p>Key issues — first appearances that anchor a collection</p>
       </button>
       <button class="tile t-cyan" data-topic="most collectible vinyl records original pressings">
-        <span class="go">GO →</span><span class="emoji">🎵</span>
         <h3>Vinyl Records</h3><p>Original pressings crate-diggers dream about</p>
       </button>
       <button class="tile t-orange" data-topic="rare United States coins every collector wants">
-        <span class="go">GO →</span><span class="emoji">🪙</span>
         <h3>Rare Coins</h3><p>The U.S. classics that hold and grow value</p>
       </button>
     </div>
@@ -319,16 +338,16 @@
   <div id="savedRow" class="saved hidden"></div>
   <div id="loadingBox" class="loading hidden">
     <div class="spinner"></div>
-    <p id="loadMsg">Scouting every square of the internet…</p>
+    <p id="loadMsg">Searching current marketplace listings…</p>
   </div>
   <p id="errorBox" class="error hidden"></p>
 
   <div id="results" class="hidden">
     <div class="stats">
-      <div class="stat s-owned"><b id="statOwned" style="color:#3f9a12">$0</b><span>My collection value</span></div>
+      <div class="stat s-owned"><b id="statOwned" style="color:#16A34A">$0</b><span>My collection value</span></div>
       <div class="stat s-full"><b id="statFull">$0</b><span>Full set value</span></div>
-      <div class="stat s-missing"><b id="statMissing" style="color:#E02870">$0</b><span>Cost to finish</span></div>
-      <div class="stat s-trade"><b id="statTrade" style="color:#6A3ED6">$0</b><span>Trade bait value</span></div>
+      <div class="stat s-missing"><b id="statMissing" style="color:#DC2626">$0</b><span>Cost to finish</span></div>
+      <div class="stat s-trade"><b id="statTrade" style="color:#7C3AED">$0</b><span>Trade bait value</span></div>
     </div>
 
     <div class="track-head">
@@ -337,26 +356,43 @@
     </div>
     <div class="refresh-row">
       <span id="lastUpdated"></span>
-      <button id="refreshBtn" class="refresh-btn" title="Re-check current market prices">↻ REFRESH PRICES</button>
+      <button id="refreshBtn" class="refresh-btn" title="Re-check current market prices">↻ Refresh prices</button>
     </div>
     <div class="track">
       <div id="trackFill" class="track-fill"></div>
-      <div id="token" class="token" title="Your token">🎩</div>
+      <div id="token" class="token" title="Your token"></div>
     </div>
-    <p id="fullSetMsg" class="full-set display">★ FULL SET — YOU OWN THE BOARD ★</p>
+    <p id="fullSetMsg" class="full-set display">✓ Complete set</p>
+
+    <div class="filter-bar" id="priceFilterBar">
+      <span class="filter-label">Filter by price:</span>
+      <button class="filter-chip" data-min="0" data-max="25">$0–25</button>
+      <button class="filter-chip" data-min="25" data-max="50">$25–50</button>
+      <button class="filter-chip" data-min="50" data-max="100">$50–100</button>
+      <button class="filter-chip" data-min="100" data-max="1000">$100–1,000</button>
+      <button class="filter-chip" data-min="1000" data-max="Infinity">$1,000+</button>
+    </div>
 
     <div class="tabs">
-      <button id="tabBoard" class="tab active">THE BOARD</button>
-      <button id="tabTrade" class="tab">TRADE BAIT <span id="tradeBadge" class="badge hidden">0</span></button>
+      <button id="tabBoard" class="tab active">My Collection</button>
+      <button id="tabTrade" class="tab">Trade Bait <span id="tradeBadge" class="badge hidden">0</span></button>
     </div>
     <div class="tab-body">
       <div id="boardGrid" class="grid"></div>
+      <p id="boardFilterEmpty" class="filter-empty hidden">No items match the selected price filters.</p>
       <div id="tradeView" class="hidden">
         <p id="tradeNote" class="trade-note"></p>
         <div id="tradeGrid" class="grid"></div>
-        <p id="tradeEmpty" class="trade-empty">No duplicates yet. On The Board, use the <b>+</b> button to record extra copies you own — they'll land here as trade bait.</p>
+        <p id="tradeEmpty" class="trade-empty">No duplicates yet. In My Collection, use the <b>+</b> button to record extra copies you own — they'll land here as trade bait.</p>
+        <p id="tradeFilterEmpty" class="filter-empty hidden">No trade bait matches the selected price filters.</p>
       </div>
     </div>
+  </div>
+  </div>
+
+  <div id="viewExplore" class="hidden">
+    <p class="explore-intro">Browse popular collectible categories below, or search for literally anything above — any topic you type is scouted live from current marketplace listings.</p>
+    <div id="exploreSections"></div>
   </div>
 </div>
 
@@ -372,16 +408,103 @@ const API_ENDPOINT = "https://collectors-quest-nine.vercel.app/api/scout";
    If set, every eBay buy link earns you affiliate commission. */
 const EBAY_CAMPAIGN_ID = "";
 
-const BANDS = ["#9D6BFF","#22D3EE","#FF3D8A","#FF7A1A","#7CE93B","#F2BF00","#E02870","#0E97B0"];
+const BANDS = ["#1D4ED8","#0F172A","#334155","#0E7490","#7C3AED","#92400E","#0F766E","#475569"];
 const LOAD_MSGS = [
-  "Rolling the dice on the open market…",
-  "Scouting every square of the internet…",
-  "Appraising rarities…",
-  "Checking which pieces are still in the box…"
+  "Searching current marketplace listings…",
+  "Compiling the checklist…",
+  "Verifying item details…",
+  "Estimating market values…"
+];
+
+const EXPLORE_CATEGORIES = [
+  { group: "Trading Cards & Games", name: "Pokémon Cards", wiki: "Pokémon Trading Card Game", topic: "Pokémon TCG 1999 Base Set holographic cards", blurb: "The '99 Base Set holos — where card collecting begins" },
+  { group: "Trading Cards & Games", name: "Magic: The Gathering", wiki: "Magic: The Gathering", topic: "Magic: The Gathering Alpha and Beta rare cards", blurb: "The rarest cards from the original print runs" },
+  { group: "Trading Cards & Games", name: "Baseball Cards", wiki: "Baseball card", topic: "2026 Topps Series 1 baseball cards top rookies and inserts", blurb: "This year's Topps rookies & chase inserts" },
+  { group: "Trading Cards & Games", name: "Basketball Cards", wiki: "Basketball card", topic: "2025-26 Panini Prizm basketball cards top rookies", blurb: "Current-season Prizm rookies everyone's hunting" },
+  { group: "Trading Cards & Games", name: "Football Cards", wiki: "Football card", topic: "most valuable NFL rookie football cards", blurb: "Rookie cards that hold long-term value" },
+  { group: "Trading Cards & Games", name: "Yu-Gi-Oh! Cards", wiki: "Yu-Gi-Oh! Trading Card Game", topic: "most valuable Yu-Gi-Oh! cards", blurb: "Rare pulls and tournament staples" },
+  { group: "Toys, Figures & Games", name: "Action Figures", wiki: "Action figure", topic: "vintage 1980s G.I. Joe and Transformers action figures most valuable", blurb: "'80s icons — the toys that rule the resale market" },
+  { group: "Toys, Figures & Games", name: "Funko Pops", wiki: "Funko", topic: "most valuable Funko Pop figures to collect", blurb: "Grails and vaulted pops worth real money" },
+  { group: "Toys, Figures & Games", name: "LEGO Sets", wiki: "Lego", topic: "most valuable retired LEGO sets", blurb: "Retired sets that have appreciated the most" },
+  { group: "Toys, Figures & Games", name: "Star Wars Toys", wiki: "Star Wars toys", topic: "vintage Kenner Star Wars action figures most valuable", blurb: "Original Kenner figures from the '70s and '80s" },
+  { group: "Toys, Figures & Games", name: "Video Games", wiki: "Video game", topic: "rare sealed retro video games most valuable", blurb: "Sealed classics commanding auction premiums" },
+  { group: "Toys, Figures & Games", name: "Board Games", wiki: "Board game", topic: "rare vintage board games collectible", blurb: "Out-of-print games collectors still chase" },
+  { group: "Currency, Stamps & History", name: "Rare Coins", wiki: "Coin collecting", topic: "rare United States coins every collector wants", blurb: "The U.S. classics that hold and grow value" },
+  { group: "Currency, Stamps & History", name: "Paper Currency", wiki: "Banknote", topic: "rare US paper currency most valuable", blurb: "Historic notes and printing errors worth a premium" },
+  { group: "Currency, Stamps & History", name: "Postage Stamps", wiki: "Postage stamp", topic: "rare postage stamps most valuable collectible", blurb: "Classic misprints and limited issues" },
+  { group: "Currency, Stamps & History", name: "Militaria", wiki: "Militaria", topic: "WWII militaria collectibles most valuable", blurb: "Historic wartime pieces and memorabilia" },
+  { group: "Currency, Stamps & History", name: "Ancient Artifacts", wiki: "Artifact (archaeology)", topic: "ancient coins and artifacts collectible", blurb: "Antiquities from long-gone civilizations" },
+  { group: "Media & Entertainment", name: "Comic Books", wiki: "Comic book", topic: "key issue comic books every collector should own", blurb: "Key issues — first appearances that anchor a collection" },
+  { group: "Media & Entertainment", name: "Vinyl Records", wiki: "Phonograph record", topic: "most collectible vinyl records original pressings", blurb: "Original pressings crate-diggers dream about" },
+  { group: "Media & Entertainment", name: "Movie Posters", wiki: "Film poster", topic: "vintage movie posters most valuable", blurb: "Original theatrical releases and rare prints" },
+  { group: "Media & Entertainment", name: "Autographs", wiki: "Autograph", topic: "celebrity autographs most valuable collectible", blurb: "Signed memorabilia with strong provenance" },
+  { group: "Media & Entertainment", name: "First Edition Books", wiki: "Book collecting", topic: "rare first edition books most valuable", blurb: "First printings that hold serious value" },
+  { group: "Fashion, Luxury & Style", name: "Sneakers", wiki: "Sneakers", topic: "most valuable rare sneakers collectible", blurb: "Limited releases and deadstock pairs" },
+  { group: "Fashion, Luxury & Style", name: "Watches", wiki: "Watch", topic: "vintage collectible watches most valuable", blurb: "Vintage timepieces that appreciate with age" },
+  { group: "Fashion, Luxury & Style", name: "Designer Handbags", wiki: "Handbag", topic: "most valuable collectible designer handbags", blurb: "Iconic styles that hold resale value" },
+  { group: "Fashion, Luxury & Style", name: "Estate Jewelry", wiki: "Jewellery", topic: "antique and vintage collectible jewelry", blurb: "Antique and vintage pieces with lasting demand" },
+  { group: "Fashion, Luxury & Style", name: "Enamel Pins", wiki: "Lapel pin", topic: "Disney trading pins collectible", blurb: "Trading pins with an active resale community" },
+  { group: "Home, Art & Curiosities", name: "Vintage Cameras", wiki: "Camera", topic: "vintage film cameras collectible most valuable", blurb: "Classic film cameras still in demand" },
+  { group: "Home, Art & Curiosities", name: "Pottery & Ceramics", wiki: "Pottery", topic: "vintage pottery and ceramics collectible", blurb: "Studio and vintage pieces sought by collectors" },
+  { group: "Home, Art & Curiosities", name: "Rare Whiskey & Wine", wiki: "Whisky", topic: "rare collectible whiskey bottles most valuable", blurb: "Limited bottlings that appreciate over time" },
+  { group: "Home, Art & Curiosities", name: "Minerals & Fossils", wiki: "Fossil", topic: "rare minerals and fossils collectible", blurb: "Natural specimens prized by collectors" },
+  { group: "Home, Art & Curiosities", name: "Art Prints", wiki: "Printmaking", topic: "limited edition art prints collectible", blurb: "Limited-run prints from known artists" }
 ];
 
 let items = [], qty = {}, activeTopic = null, tab = "board", updatedAt = null;
+let view = "search", priceFilters = new Set(), exploreRendered = false;
 const $ = (id) => document.getElementById(id);
+
+/* ---------- images (Wikipedia REST API — free, no key required) ---------- */
+const imgCache = new Map();   // query -> url | null (only set once definitively known)
+const imgInFlight = new Map(); // query -> Promise
+async function fetchImageUrl(query){
+  const sr = await fetch("https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=1&format=json&origin=*&srsearch=" + encodeURIComponent(query));
+  const sd = await sr.json();
+  const title = sd && sd.query && sd.query.search && sd.query.search[0] && sd.query.search[0].title;
+  if(!title) return null;
+  const rr = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title));
+  const rd = await rr.json();
+  const url = (rd.thumbnail && rd.thumbnail.source) || null;
+  if(!url) return null;
+  await new Promise((res, rej) => { const im = new Image(); im.onload = res; im.onerror = rej; im.src = url; });
+  return url;
+}
+function resolveImage(query){
+  if(imgCache.has(query)) return Promise.resolve(imgCache.get(query));
+  if(imgInFlight.has(query)) return imgInFlight.get(query);
+  const p = fetchImageUrl(query).then(
+    url => { imgCache.set(query, url); imgInFlight.delete(query); return url; },
+    ()  => { imgInFlight.delete(query); return null; } // transient failure: not cached, can retry later
+  );
+  imgInFlight.set(query, p);
+  return p;
+}
+function imgSlotHTML(query, size){
+  const cached = imgCache.get(query);
+  const initial = esc((query||"?").trim().charAt(0).toUpperCase());
+  if(cached) return '<img src="'+esc(cached)+'" alt="" loading="lazy">';
+  if(cached === null) return '<div class="img-ph">'+initial+'</div>';
+  return '<div class="img-ph" data-q="'+esc(query)+'">'+initial+'</div>';
+}
+function hydratePendingImages(root){
+  if(!root) return;
+  const els = Array.from(root.querySelectorAll('.img-ph[data-q]'));
+  let idx = 0;
+  const CONCURRENCY = 4;
+  function next(){
+    if(idx>=els.length) return;
+    const el = els[idx++];
+    const q = el.dataset.q;
+    resolveImage(q).then(url=>{
+      if(url && el.isConnected){
+        const parent = el.parentElement;
+        if(parent) parent.innerHTML = '<img src="'+esc(url)+'" alt="" loading="lazy">';
+      }
+    }).finally(next);
+  }
+  for(let k=0;k<Math.min(CONCURRENCY, els.length);k++) next();
+}
 
 /* ticker content */
 const tickerText = " TRACK IT ★ PRICE IT ★ TRADE IT ★ BUY THE REST ★ EVERY LINK GOES TO A LIVE LISTING ★";
@@ -456,10 +579,10 @@ async function buildBoard(){
   const topic = $("topicInput").value.trim();
   if(!topic) return;
   if(API_ENDPOINT === "PASTE_YOUR_PROXY_URL_HERE"){
-    showError("Setup needed: deploy api/scout.js to Vercel and paste its URL into API_ENDPOINT at the top of the script.");
+    showError("Setup needed: deploy api/scout.js to Vercel and paste its endpoint URL into API_ENDPOINT at the top of the script.");
     return;
   }
-  $("buildBtn").disabled = true; $("buildBtn").textContent = "SCOUTING…";
+  $("buildBtn").disabled = true; $("buildBtn").textContent = "Searching…";
   $("errorBox").classList.add("hidden");
   $("results").classList.add("hidden");
   $("loadingBox").classList.remove("hidden");
@@ -484,28 +607,29 @@ async function buildBoard(){
     }));
     activeTopic = parsed.setName || topic;
     qty = {}; tab = "board"; updatedAt = Date.now();
+    resetPriceFilters();
     saveSet();
     render();
   }catch(e){
     console.error(e);
     showError(e.message && e.message !== "empty"
       ? e.message
-      : "The scout came back empty-handed. Try a more specific topic, like a set name and year.");
+      : "No results found. Try a more specific topic, like a set name and year.");
   }finally{
     clearInterval(ticker);
     $("loadingBox").classList.add("hidden");
-    $("buildBtn").disabled=false; $("buildBtn").textContent="BUILD MY BOARD";
+    $("buildBtn").disabled=false; $("buildBtn").textContent="Build My Collection";
   }
 }
 
 async function refreshPrices(){
   if(!items.length || !activeTopic) return;
   if(API_ENDPOINT === "PASTE_YOUR_PROXY_URL_HERE"){
-    showError("Setup needed: deploy api/scout.js to Vercel and paste its URL into API_ENDPOINT at the top of the script.");
+    showError("Setup needed: deploy api/scout.js to Vercel and paste its endpoint URL into API_ENDPOINT at the top of the script.");
     return;
   }
   const btn = $("refreshBtn");
-  btn.disabled = true; btn.textContent = "REFRESHING…";
+  btn.disabled = true; btn.textContent = "Refreshing…";
   $("errorBox").classList.add("hidden");
 
   try{
@@ -539,7 +663,7 @@ async function refreshPrices(){
       ? e.message
       : "Couldn't refresh prices just now. Try again in a moment.");
   }finally{
-    btn.disabled = false; btn.textContent = "↻ REFRESH PRICES";
+    btn.disabled = false; btn.textContent = "↻ Refresh prices";
   }
 }
 
@@ -560,12 +684,28 @@ function rarityClass(r){
   return "r-common";
 }
 
+/* ---------- price filter ---------- */
+function passesPriceFilter(it){
+  if(!priceFilters.size) return true;
+  const p = priceMid(it.estPrice);
+  for(const key of priceFilters){
+    const [min,max] = key.split("|").map(v => v==="Infinity" ? Infinity : parseFloat(v));
+    if(p>=min && p<max) return true;
+  }
+  return false;
+}
+function resetPriceFilters(){
+  priceFilters.clear();
+  document.querySelectorAll("#priceFilterBar .filter-chip").forEach(b=>b.classList.remove("active"));
+}
+
 function cardHTML(it, i, tradeMode){
   const band = BANDS[i % BANDS.length];
   const count = qty[it.id]||0;
   const has = count>0;
   const dupes = Math.max(0,count-1);
-  let inner = '<div class="card-band" style="background:'+band+'">'
+  let inner = '<div class="card-img">'+imgSlotHTML(it.name)+'</div>'
+    + '<div class="card-band" style="background:'+band+'">'
     + '<h3'+(dupes>0?' style="padding-right:44px"':'')+'>'+esc(it.name)+'</h3>'
     + (dupes>0 ? '<div class="dupe-tag" title="Spares for trade">+'+dupes+'</div>' : '')
     + '</div><div class="card-body">'
@@ -626,13 +766,19 @@ function render(){
   $("tradeView").classList.toggle("hidden", tab!=="trade");
 
   if(tab==="board"){
-    $("boardGrid").innerHTML = items.map((it,i)=>cardHTML(it,i,false)).join("");
+    const visible = items.filter(passesPriceFilter);
+    $("boardGrid").innerHTML = visible.map((it)=>cardHTML(it, items.indexOf(it), false)).join("");
+    $("boardFilterEmpty").classList.toggle("hidden", visible.length>0 || items.length===0);
+    hydratePendingImages($("boardGrid"));
   } else {
     $("tradeNote").innerHTML = tradeBait.length
       ? 'Anything you own more than one of shows up here — your spares are worth about <b>'+money(tradeValue)+'</b> in trade.'
       : "";
     $("tradeEmpty").classList.toggle("hidden", tradeBait.length>0);
-    $("tradeGrid").innerHTML = tradeBait.map(it=>cardHTML(it, items.indexOf(it), true)).join("");
+    const visibleTrade = tradeBait.filter(passesPriceFilter);
+    $("tradeGrid").innerHTML = visibleTrade.map(it=>cardHTML(it, items.indexOf(it), true)).join("");
+    $("tradeFilterEmpty").classList.toggle("hidden", visibleTrade.length>0 || tradeBait.length===0);
+    hydratePendingImages($("tradeGrid"));
   }
 
   document.querySelectorAll("[data-act]").forEach(b=>{
@@ -643,14 +789,64 @@ function render(){
   });
 }
 
+/* ---------- explore page ---------- */
+function switchView(v){
+  view = v;
+  $("viewSearch").classList.toggle("hidden", v!=="search");
+  $("viewExplore").classList.toggle("hidden", v!=="explore");
+  $("navSearch").classList.toggle("active", v==="search");
+  $("navExplore").classList.toggle("active", v==="explore");
+  if(v==="explore") renderExplore();
+}
+function goToTopic(topic){
+  $("topicInput").value = topic;
+  switchView("search");
+  buildBoard();
+}
+function renderExplore(){
+  if(exploreRendered) return;
+  exploreRendered = true;
+  const groups = [];
+  EXPLORE_CATEGORIES.forEach(c=>{
+    let g = groups.find(g=>g.name===c.group);
+    if(!g){ g = {name:c.group, items:[]}; groups.push(g); }
+    g.items.push(c);
+  });
+  $("exploreSections").innerHTML = groups.map(g=>
+    '<div class="explore-section"><p class="explore-section-title">'+esc(g.name)+'</p>'
+    + '<div class="tile-grid">'
+    + g.items.map(c=>
+        '<button class="tile" data-topic="'+esc(c.topic)+'">'
+        + '<div class="tile-img">'+imgSlotHTML(c.wiki || c.name)+'</div>'
+        + '<h3>'+esc(c.name)+'</h3><p>'+esc(c.blurb)+'</p>'
+        + '</button>'
+      ).join("")
+    + '</div></div>'
+  ).join("");
+  document.querySelectorAll('#exploreSections .tile').forEach(t=>{
+    t.onclick = ()=> goToTopic(t.dataset.topic);
+  });
+  hydratePendingImages($("exploreSections"));
+}
+
 /* ---------- wire up ---------- */
 $("buildBtn").onclick = buildBoard;
 $("topicInput").addEventListener("keydown", e=>{ if(e.key==="Enter") buildBoard(); });
 $("tabBoard").onclick = ()=>{ tab="board"; render(); };
 $("tabTrade").onclick = ()=>{ tab="trade"; render(); };
 $("refreshBtn").onclick = refreshPrices;
-document.querySelectorAll(".tile").forEach(t=>{
-  t.onclick = ()=>{ $("topicInput").value = t.dataset.topic; buildBoard(); };
+$("navSearch").onclick = ()=> switchView("search");
+$("navExplore").onclick = ()=> switchView("explore");
+document.querySelectorAll("#priceFilterBar .filter-chip").forEach(b=>{
+  b.onclick = ()=>{
+    const key = b.dataset.min+"|"+b.dataset.max;
+    if(priceFilters.has(key)){ priceFilters.delete(key); b.classList.remove("active"); }
+    else { priceFilters.add(key); b.classList.add("active"); }
+    render();
+  };
+});
+document.querySelectorAll(".starters .tile").forEach(t=>{
+  t.onclick = ()=> goToTopic(t.dataset.topic);
 });
 renderSaved();
 </script>

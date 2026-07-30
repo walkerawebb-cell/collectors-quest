@@ -39,7 +39,7 @@ export default async function handler(req, res) {
   const windowMs = 60 * 60 * 1000;
   globalThis.__hits[ip] = (globalThis.__hits[ip] || []).filter((t) => now - t < windowMs);
   if (globalThis.__hits[ip].length >= 5) {
-    return res.status(429).json({ error: "Easy there, tycoon — you can build 5 boards per hour. Come back soon." });
+    return res.status(429).json({ error: "You've reached the hourly search limit (5). Please try again later." });
   }
   globalThis.__hits[ip].push(now);
 
@@ -125,6 +125,6 @@ If you can't find a direct listing URL for an item, set buyUrl to an eBay search
     return res.status(200).json(parsed);
   } catch (err) {
     console.error(err);
-    return res.status(500).json({ error: "Scout failed — try again." });
+    return res.status(500).json({ error: "Search failed — please try again." });
   }
 }
