@@ -281,6 +281,40 @@
   }
   .trade-btn:hover { background: #6D28D9; }
 
+  /* ---- collectable of the day ---- */
+  .daily { max-width: 900px; margin: 30px auto 0; animation: fadeUp 400ms ease both; }
+  .daily-card {
+    display: flex; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+    box-shadow: 0 6px 20px rgba(15,23,42,0.07);
+  }
+  .daily-img {
+    flex: 0 0 220px; min-height: 200px; background: var(--accent-soft); overflow: hidden;
+  }
+  .daily-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .daily-img .img-ph { font-size: 40px; }
+  .daily-body { flex: 1; padding: 20px 22px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .daily-label {
+    font-size: 11.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .daily-body h3 { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+  .daily-story { font-size: 14px; color: var(--muted); font-weight: 500; line-height: 1.55; }
+  .daily-meta { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700; }
+  .daily-actions { display: flex; gap: 10px; margin-top: auto; padding-top: 10px; flex-wrap: wrap; }
+  .daily-actions .buy-link { flex: 0 0 auto; padding: 10px 18px; }
+  .daily-track-btn {
+    padding: 10px 18px; font-family: inherit; font-size: 13px; font-weight: 700;
+    background: var(--surface); color: var(--accent-dark);
+    border: 1px solid var(--accent); border-radius: 8px; cursor: pointer;
+    transition: background 120ms ease;
+  }
+  .daily-track-btn:hover { background: var(--accent-soft); }
+  @media (max-width: 640px) {
+    .daily-card { flex-direction: column; }
+    .daily-img { flex: none; height: 160px; }
+  }
+
   /* ---- account / auth ---- */
   .account-bar {
     display: flex; justify-content: flex-end; align-items: center; gap: 10px;
@@ -430,6 +464,25 @@
     <button id="buildBtn" class="btn">Build My Collection</button>
   </div>
 
+  <div id="dailySection" class="daily hidden">
+    <div class="daily-card">
+      <div class="daily-img" id="dailyImg"></div>
+      <div class="daily-body">
+        <p class="daily-label">★ Collectable of the Day · <span id="dailyDate"></span></p>
+        <h3 id="dailyName"></h3>
+        <p id="dailyStory" class="daily-story"></p>
+        <div class="daily-meta">
+          <span id="dailyRarity" class="rarity"></span>
+          <b id="dailyPrice"></b>
+        </div>
+        <div class="daily-actions">
+          <a id="dailyBuy" class="buy-link" target="_blank" rel="noopener noreferrer"></a>
+          <button id="dailyTrack" class="daily-track-btn">Build this collection →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="starters" id="starters">
     <p class="starters-label">— Or start with a popular collection —</p>
     <div class="tile-grid">
@@ -537,6 +590,7 @@ const EBAY_CAMPAIGN_ID = "5339179221";
 const API_BASE = API_ENDPOINT.replace(/\/scout\/?$/, "");
 const AUTH_ENDPOINT = API_BASE + "/auth";
 const BOARDS_ENDPOINT = API_BASE + "/boards";
+const DAILY_ENDPOINT = API_BASE + "/daily";
 
 const BANDS = ["#1D4ED8","#0F172A","#334155","#0E7490","#7C3AED","#92400E","#0F766E","#475569"];
 const LOAD_MSGS = [
@@ -875,6 +929,7 @@ function render(){
   if(!items.length) return;
   $("results").classList.remove("hidden");
   $("starters").classList.add("hidden");
+  $("dailySection").classList.add("hidden");
 
   const total = items.length;
   const haveCount = items.filter(it=>(qty[it.id]||0)>0).length;
@@ -969,6 +1024,51 @@ function renderExplore(){
     t.onclick = ()=> goToTopic(t.dataset.topic);
   });
   hydratePendingImages($("exploreSections"));
+}
+
+/* ---------- collectable of the day ---------- */
+async function loadDaily(){
+  const today = new Date().toISOString().slice(0,10);
+  let pick = null;
+  try{
+    const cached = JSON.parse(localStorage.getItem("cq:daily")||"null");
+    if(cached && cached.date === today && cached.item) pick = cached.item;
+  }catch(e){}
+  if(!pick){
+    try{
+      const res = await fetch(DAILY_ENDPOINT);
+      const data = await res.json();
+      if(data && data.item && data.item.name){
+        pick = data.item;
+        localStorage.setItem("cq:daily", JSON.stringify({date: data.date || today, item: pick}));
+      }
+    }catch(e){}
+  }
+  if(!pick || !pick.name) return; // quietly skip if unavailable
+
+  const d = new Date();
+  $("dailyDate").textContent = d.toLocaleDateString("en-US",{month:"long",day:"numeric"});
+  $("dailyName").textContent = pick.name;
+  $("dailyStory").textContent = pick.story || "";
+  const rar = $("dailyRarity");
+  rar.textContent = pick.rarity || "Rare";
+  rar.className = "rarity " + rarityClass(pick.rarity);
+  $("dailyPrice").textContent = pick.estPrice || "";
+  const buy = $("dailyBuy");
+  buy.href = affiliate(pick.buyUrl);
+  buy.innerHTML = 'Buy on ' + esc(pick.buySite || "eBay") + ' →';
+  $("dailyTrack").onclick = ()=> goToTopic(pick.searchTopic || pick.category || pick.name);
+  const slot = $("dailyImg");
+  const initial = esc((pick.name||"?").charAt(0).toUpperCase());
+  slot.innerHTML = '<div class="img-ph loading">'+initial+'</div>';
+  resolveImage(pick.name)
+    .then(url => url || resolveImage(pick.category || ""))
+    .then(url => {
+      slot.innerHTML = url
+        ? '<img class="img-fade-in" src="'+esc(url)+'" alt="">'
+        : '<div class="img-ph">'+initial+'</div>';
+    });
+  $("dailySection").classList.remove("hidden");
 }
 
 /* ---------- accounts & board sync ---------- */
@@ -1193,6 +1293,7 @@ $("guestBtn").onclick = ()=>{
 };
 renderSaved();
 initAuth();
+loadDaily();
 </script>
 </body>
 </html>
