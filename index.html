@@ -65,7 +65,7 @@
 
   .ticker { display: none; }
 
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 56px 20px 80px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 20px 20px 80px; }
 
   header { text-align: center; margin-bottom: 30px; }
   h1.logo {
@@ -243,6 +243,7 @@
     animation: fadeUp 400ms ease both;
   }
   .card:hover { box-shadow: 0 10px 24px rgba(15,23,42,0.1); transform: translateY(-3px); }
+  .card.no-anim, .tile.no-anim { animation: none; }
   .grid .card:nth-child(1){animation-delay:0ms} .grid .card:nth-child(2){animation-delay:25ms}
   .grid .card:nth-child(3){animation-delay:50ms} .grid .card:nth-child(4){animation-delay:75ms}
   .grid .card:nth-child(5){animation-delay:100ms} .grid .card:nth-child(6){animation-delay:125ms}
@@ -314,7 +315,7 @@
   .footer p { font-size: 12px; color: var(--muted); font-weight: 500; line-height: 1.6; max-width: 640px; margin: 0 auto 6px; }
 
   @media (max-width: 640px) {
-    .account-bar { margin: -24px auto 18px; justify-content: center; flex-wrap: wrap; text-align: center; }
+    .account-bar { justify-content: center; flex-wrap: wrap; text-align: center; }
   }
 
   /* ---- collectable of the day ---- */
@@ -354,7 +355,7 @@
   /* ---- account / auth ---- */
   .account-bar {
     display: flex; justify-content: flex-end; align-items: center; gap: 10px;
-    max-width: 1040px; margin: -36px auto 10px; padding: 0 2px;
+    max-width: 1040px; margin: 0 auto 22px; padding: 0 2px;
   }
   .account-status { font-size: 12.5px; font-weight: 500; color: var(--muted); }
   .account-btn {
@@ -682,7 +683,7 @@ const EXPLORE_CATEGORIES = [
   { group: "Home, Art & Curiosities", name: "Art Prints", wiki: "Printmaking", topic: "limited edition art prints collectible", blurb: "Limited-run prints from known artists" }
 ];
 
-let items = [], qty = {}, activeTopic = null, tab = "board", updatedAt = null;
+let items = [], qty = {}, activeTopic = null, tab = "board", updatedAt = null, animateGrid = true;
 let view = "search", priceFilters = new Set(), exploreRendered = false;
 const $ = (id) => document.getElementById(id);
 
@@ -804,6 +805,7 @@ function openSet(slug){
     activeTopic = d.topic; items = d.items; qty = d.qty||{};
     updatedAt = d.updatedAt||null;
     tab = "board";
+    animateGrid = true;
     render();
   }catch(e){ showError("Couldn't open that collection. Try rebuilding it."); }
 }
@@ -851,6 +853,7 @@ async function buildBoard(){
     activeTopic = parsed.setName || topic;
     qty = {}; tab = "board"; updatedAt = Date.now();
     resetPriceFilters();
+    animateGrid = true;
     saveSet();
     render();
   }catch(e){
@@ -898,6 +901,7 @@ async function refreshPrices(){
       };
     });
     updatedAt = Date.now();
+    animateGrid = true;
     saveSet();
     render();
   }catch(e){
@@ -942,7 +946,7 @@ function resetPriceFilters(){
   document.querySelectorAll("#priceFilterBar .filter-chip").forEach(b=>b.classList.remove("active"));
 }
 
-function cardHTML(it, i, tradeMode){
+function cardHTML(it, i, tradeMode, anim){
   const band = BANDS[i % BANDS.length];
   const count = qty[it.id]||0;
   const has = count>0;
@@ -969,7 +973,7 @@ function cardHTML(it, i, tradeMode){
     }
   }
   inner += '</div>';
-  return '<div class="card">'+inner+'</div>';
+  return '<div class="card'+(anim?'':' no-anim')+'" data-item-id="'+esc(it.id)+'">'+inner+'</div>';
 }
 
 function render(){
@@ -1009,9 +1013,12 @@ function render(){
   $("boardGrid").classList.toggle("hidden", tab!=="board");
   $("tradeView").classList.toggle("hidden", tab!=="trade");
 
+  const anim = animateGrid;
+  animateGrid = false;
+
   if(tab==="board"){
     const visible = items.filter(passesPriceFilter);
-    $("boardGrid").innerHTML = visible.map((it)=>cardHTML(it, items.indexOf(it), false)).join("");
+    $("boardGrid").innerHTML = visible.map((it)=>cardHTML(it, items.indexOf(it), false, anim)).join("");
     $("boardFilterEmpty").classList.toggle("hidden", visible.length>0 || items.length===0);
     hydratePendingImages($("boardGrid"));
   } else {
@@ -1020,7 +1027,7 @@ function render(){
       : "";
     $("tradeEmpty").classList.toggle("hidden", tradeBait.length>0);
     const visibleTrade = tradeBait.filter(passesPriceFilter);
-    $("tradeGrid").innerHTML = visibleTrade.map(it=>cardHTML(it, items.indexOf(it), true)).join("");
+    $("tradeGrid").innerHTML = visibleTrade.map(it=>cardHTML(it, items.indexOf(it), true, anim)).join("");
     $("tradeFilterEmpty").classList.toggle("hidden", visibleTrade.length>0 || tradeBait.length===0);
     hydratePendingImages($("tradeGrid"));
   }
@@ -1313,8 +1320,8 @@ $("topicInput").addEventListener("keydown", e=>{
     buildBoard();
   }
 });
-$("tabBoard").onclick = ()=>{ tab="board"; render(); };
-$("tabTrade").onclick = ()=>{ tab="trade"; render(); };
+$("tabBoard").onclick = ()=>{ tab="board"; animateGrid=true; render(); };
+$("tabTrade").onclick = ()=>{ tab="trade"; animateGrid=true; render(); };
 $("refreshBtn").onclick = refreshPrices;
 $("shareBtn").onclick = async ()=>{
   if(!activeTopic) return;
@@ -1336,6 +1343,7 @@ document.querySelectorAll("#priceFilterBar .filter-chip").forEach(b=>{
     const key = b.dataset.min+"|"+b.dataset.max;
     if(priceFilters.has(key)){ priceFilters.delete(key); b.classList.remove("active"); }
     else { priceFilters.add(key); b.classList.add("active"); }
+    animateGrid = true;
     render();
   };
 });
